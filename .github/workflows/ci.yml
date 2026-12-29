@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Set up Python ${{ matrix.python-version }}
+        run: uv python install ${{ matrix.python-version }}
+
+      - name: Run deterministic test suite
+        run: uv run --python ${{ matrix.python-version }} --extra dev pytest -v
+
+      - name: Smoke-test H0-H5 mock sweep
+        run: uv run --python ${{ matrix.python-version }} python -m harness_eval_gap.runner --mock --out runs/ci_smoke
+
+      - name: Smoke-test 5 archetype presets with CAS vault
+        run: uv run --python ${{ matrix.python-version }} python -m harness_eval_gap.runner --mock --presets configs/presets --cas --out runs/ci_presets
+
+      - name: Validate SVG assets are well-formed XML
+        run: |
+          uv run --python ${{ matrix.python-version }} python -c "
+          import glob, xml.etree.ElementTree as ET
+          svgs = sorted(glob.glob('docs/assets/*.svg'))
+          assert svgs, 'No SVG assets found'
+          for p in svgs:
+              ET.parse(p)
+              print('OK:', p)
+          "

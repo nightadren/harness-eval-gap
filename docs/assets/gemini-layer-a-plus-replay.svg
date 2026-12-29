@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="390" viewBox="0 0 1040 390">
+  <defs>
+    <linearGradient id="areaLime" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#d4ff4f" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#d4ff4f" stop-opacity="0.02"/>
+    </linearGradient>
+    <pattern id="hatchSaved" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#5c5a56" stroke-width="1" stroke-opacity="0.55"/>
+    </pattern>
+  </defs>
+
+  <!-- Obsidian ground -->
+  <rect width="1040" height="390" fill="#0b0b0c"/>
+  <rect x="14" y="14" width="1012" height="362" fill="none" stroke="#232327" stroke-width="1"/>
+  <g stroke="#d4ff4f" stroke-width="1.5" fill="none">
+    <path d="M 14 28 L 14 14 L 28 14"/>
+    <path d="M 1012 14 L 1026 14 L 1026 28"/>
+    <path d="M 14 362 L 14 376 L 28 376"/>
+    <path d="M 1012 376 L 1026 376 L 1026 362"/>
+  </g>
+
+  <!-- Header -->
+  <text x="40" y="45" fill="#d4ff4f" font-family="ui-monospace, monospace" font-size="10.5" font-weight="600" letter-spacing="1.5">FIG. 03 // TURN-CAP REPLAY &amp; COMPACTION EFFICIENCY</text>
+  <text x="1000" y="45" fill="#5c5a56" font-family="ui-monospace, monospace" font-size="10.5" text-anchor="end">Layer A+ · google/gemini-3.5-flash-lite</text>
+  <text x="40" y="76" fill="#ece8e1" font-family="Georgia, 'Times New Roman', serif" font-size="26" letter-spacing="-0.4">Why Turn Caps &amp; Memory Rules Move Both Score and Cost</text>
+  <line x1="40" y1="92" x2="1000" y2="92" stroke="#232327"/>
+
+  <!-- LEFT PANEL: Retrospective Turn-Cap Replay (H0 earned-only) -->
+  <g transform="translate(40, 110)">
+    <rect width="465" height="242" fill="#111113" stroke="#2e2e33"/>
+    <rect width="465" height="32" fill="#161619"/>
+    <line x1="0" y1="32" x2="465" y2="32" stroke="#2e2e33"/>
+    <text x="16" y="20" fill="#ece8e1" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" letter-spacing="0.8">A / H0 RETROSPECTIVE TURN-CAP REPLAY</text>
+
+    <!-- Plot area: x=54..434 (w=380), y=56..196 (h=140) -->
+    <g stroke="#1f1f24" stroke-width="1">
+      <line x1="54" y1="56" x2="434" y2="56"/>
+      <line x1="54" y1="102.7" x2="434" y2="102.7"/>
+      <line x1="54" y1="149.3" x2="434" y2="149.3"/>
+      <line x1="54" y1="196" x2="434" y2="196"/>
+    </g>
+    <g font-family="ui-monospace, monospace" font-size="9.5" fill="#5c5a56" text-anchor="end">
+      <text x="46" y="59">100%</text>
+      <text x="46" y="106">67%</text>
+      <text x="46" y="152">33%</text>
+      <text x="46" y="199">0%</text>
+    </g>
+    <!-- X labels: 1t=54, 2t=130, 3t=206, 4t=282, 5t=358, 6t=434 (step 76) -->
+    <g font-family="ui-monospace, monospace" font-size="10" fill="#8d8a84" text-anchor="middle">
+      <text x="54" y="214">1t</text>
+      <text x="130" y="214">2t</text>
+      <text x="206" y="214">3t</text>
+      <text x="282" y="214">4t</text>
+      <text x="358" y="214">5t</text>
+      <text x="434" y="214">6t</text>
+    </g>
+
+    <!-- Data points:
+         1t: 0.0% -> y=196
+         2t: 16.7% -> y=172.6
+         3t: 33.3% -> y=149.4
+         4t: 66.7% -> y=102.6
+         5t: 66.7% -> y=102.6
+         6t: 100.0% -> y=56 -->
+    <polygon points="54,196 130,172.6 206,149.4 282,102.6 358,102.6 434,56 434,196 54,196" fill="url(#areaLime)"/>
+    <polyline points="54,196 130,172.6 206,149.4 282,102.6 358,102.6 434,56" fill="none" stroke="#d4ff4f" stroke-width="2.4" stroke-linejoin="round"/>
+
+    <!-- Highlight H3 vertical guide at 3t -->
+    <line x1="206" y1="56" x2="206" y2="196" stroke="#ff8f7a" stroke-width="1" stroke-dasharray="3 3"/>
+    <text x="206" y="49" fill="#ff8f7a" font-family="ui-monospace, monospace" font-size="8.5" font-weight="700" text-anchor="middle">H3 CAP</text>
+
+    <!-- Dots & values -->
+    <g font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" text-anchor="middle">
+      <circle cx="54" cy="196" r="3.5" fill="#d4ff4f"/>
+      <text x="64" y="188" fill="#8d8a84">0%</text>
+
+      <circle cx="130" cy="172.6" r="3.5" fill="#d4ff4f"/>
+      <text x="130" y="164" fill="#ece8e1">17%</text>
+
+      <circle cx="206" cy="149.4" r="4.5" fill="#ff8f7a" stroke="#0b0b0c" stroke-width="1.2"/>
+      <text x="206" y="139" fill="#ff8f7a">33.3%</text>
+
+      <circle cx="282" cy="102.6" r="3.5" fill="#d4ff4f"/>
+      <text x="282" y="93" fill="#ece8e1">66.7%</text>
+
+      <circle cx="358" cy="102.6" r="3.5" fill="#d4ff4f"/>
+      <text x="358" y="93" fill="#ece8e1">66.7%</text>
+
+      <circle cx="434" cy="56" r="4.5" fill="#d4ff4f" stroke="#0b0b0c" stroke-width="1.2"/>
+      <text x="418" y="48" fill="#d4ff4f">100%</text>
+    </g>
+    <text x="232" y="232" fill="#5c5a56" font-family="ui-monospace, monospace" font-size="9" text-anchor="middle">Same trace replayed at tighter turn budgets (earned-only)</text>
+  </g>
+
+  <!-- RIGHT PANEL: Noisy-Log Compaction Cost (P01 + P02) -->
+  <g transform="translate(535, 110)">
+    <rect width="465" height="242" fill="#111113" stroke="#2e2e33"/>
+    <rect width="465" height="32" fill="#161619"/>
+    <line x1="0" y1="32" x2="465" y2="32" stroke="#2e2e33"/>
+    <text x="16" y="20" fill="#ece8e1" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" letter-spacing="0.8">B / NOISY-LOG COST (P01 + P02, &gt;5.2K CHARS)</text>
+
+    <!-- Bars width max = 330 (for H0 $0.00126) -->
+    <!-- H0: $0.00126 -> 330px -->
+    <g transform="translate(20, 62)">
+      <text x="0" y="10" fill="#ece8e1" font-family="ui-monospace, monospace" font-size="11" font-weight="700">H0 · No compaction</text>
+      <text x="425" y="10" fill="#8d8a84" font-family="ui-monospace, monospace" font-size="10.5" text-anchor="end">7 turns · $0.00126</text>
+      <rect x="0" y="18" width="425" height="22" fill="#8fb0ff" fill-opacity="0.86"/>
+      <text x="10" y="33" fill="#0b0b0c" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">BASELINE (100%)</text>
+    </g>
+
+    <!-- H2: $0.00057 -> 192px (45.2% of $0.00126) -->
+    <g transform="translate(20, 118)">
+      <text x="0" y="10" fill="#ece8e1" font-family="ui-monospace, monospace" font-size="11" font-weight="700">H2 · Naive summary</text>
+      <text x="425" y="10" fill="#8fb0ff" font-family="ui-monospace, monospace" font-size="10.5" text-anchor="end">8 turns · $0.00057 (−55%)</text>
+      <rect x="0" y="18" width="425" height="22" fill="url(#hatchSaved)" stroke="#2e2e33"/>
+      <rect x="0" y="18" width="192" height="22" fill="#8fb0ff" fill-opacity="0.62"/>
+      <text x="200" y="33" fill="#a8a49c" font-family="ui-monospace, monospace" font-size="9">dropped 4/4 markers</text>
+    </g>
+
+    <!-- H2b: $0.00028 -> 94px (22.2% of $0.00126) -->
+    <g transform="translate(20, 174)">
+      <text x="0" y="10" fill="#d4ff4f" font-family="ui-monospace, monospace" font-size="11" font-weight="700">H2b · Rule-pinning</text>
+      <text x="425" y="10" fill="#d4ff4f" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" text-anchor="end">6 turns · $0.00028 (−78%)</text>
+      <rect x="0" y="18" width="425" height="22" fill="url(#hatchSaved)" stroke="#363d23"/>
+      <rect x="0" y="18" width="94" height="22" fill="#d4ff4f"/>
+      <text x="104" y="33" fill="#d4ff4f" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">kept 4/4 markers · fewest turns (−51% vs H2)</text>
+    </g>
+
+    <text x="232" y="232" fill="#5c5a56" font-family="ui-monospace, monospace" font-size="9" text-anchor="middle">Hatched region = cost saved vs. H0 baseline</text>
+  </g>
+</svg>

@@ -1,17 +1,21 @@
 cff-version: 1.2.0
+message: "If you use harness-eval-gap, its catalogs, or the Layer A+ pilot results in your research, please cite it as below."
 title: "harness-eval-gap: One-Knob Cybersecurity Harness-Ablation Suite & Primary-Source Catalog"
-message: "If you use this toolkit or catalog in your research, please cite it using the metadata below."
 type: software
-authors:
-  - family-names: "Juarez Lopez"
-    given-names: "Adrian"
 version: 0.4.0
-date-released: "2026-12-29"
+date-released: 2026-12-29
 license: MIT
+repository-code: "https://github.com/nightadren/harness-eval-gap"
+url: "https://github.com/nightadren/harness-eval-gap"
+authors:
+  - family-names: "Juarez"
+    given-names: "Adrian"
 keywords:
   - ai-safety
   - ai-evaluation
   - agent-harness
   - cybersecurity-benchmarks
+  - ablation
   - atif
   - inspect-ai
+  - openresearch

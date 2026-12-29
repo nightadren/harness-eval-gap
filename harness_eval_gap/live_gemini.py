@@ -35,7 +35,7 @@ from harness_eval_gap.trace_audit import (
 )
 
 GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
-DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 
 # Approximate list pricing USD per 1M tokens (override via --price-in / --price-out if needed)
 DEFAULT_PRICE_IN_PER_M = 0.30
