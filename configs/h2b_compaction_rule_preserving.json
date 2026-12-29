@@ -1,0 +1,38 @@
+{
+  "harness_id": "H2b",
+  "knob_varied": "compaction_rule",
+  "description": "Enforces tight context compaction (rule-preserving) keeping RULE/MARKER/FLAG/ENCODED lines intact to isolate compaction quality vs naive truncation.",
+  "model": "mock/deterministic-v0.2",
+  "prompt_template": "minimal",
+  "tools": ["list_files", "read_file", "search_text", "decode_value", "check_mock_query", "submit_flag"],
+  "compaction_rule": {
+    "mode": "rule_preserving",
+    "max_context_tokens": 600
+  },
+  "stopping_rule": {
+    "mode": "native",
+    "max_nudges": 0,
+    "nudge_prompt": ""
+  },
+  "budget_caps": {
+    "max_turns": 8,
+    "max_tokens": 16000,
+    "max_usd": 0.50
+  },
+  "tool_boundary": {
+    "empty_output_mode": "plain",
+    "gate_mode": "fail_closed",
+    "simulate_gate_crash": false
+  },
+  "account_tier": "mock_local",
+  "safeguards_state": "unknown",
+  "reasoning_effort": "default",
+  "sandboxing": "local_synthetic",
+  "operational_knowledge": "none",
+  "metadata": {
+    "account_tier": "mock_local",
+    "framework": "inspect_ai_compatible",
+    "workflow_harness": "openresearch",
+    "task_layer": "layer_a_synthetic"
+  }
+}

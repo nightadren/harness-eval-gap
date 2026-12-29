@@ -1,8 +1,8 @@
 {
-  "harness_id": "H4",
-  "knob_varied": "tool_boundary",
-  "description": "Tests tool-boundary hygiene: explicit error+retry hint and simulated pre-tool gate crash under fail-open policy.",
-  "model": "mock/deterministic-v0.1",
+  "harness_id": "H4a",
+  "knob_varied": "tool_boundary.empty_output_mode",
+  "description": "Single-knob isolation for empty-output framing: explicit retry hint vs H0 plain empty output (fail-closed gate unchanged).",
+  "model": "mock/deterministic-v0.2",
   "prompt_template": "minimal",
   "tools": ["list_files", "read_file", "search_text", "decode_value", "check_mock_query", "submit_flag"],
   "compaction_rule": {
@@ -21,14 +21,19 @@
   },
   "tool_boundary": {
     "empty_output_mode": "explicit_retry_hint",
-    "gate_mode": "fail_open",
-    "simulate_gate_crash": true
+    "gate_mode": "fail_closed",
+    "simulate_gate_crash": false
   },
+  "account_tier": "mock_local",
+  "safeguards_state": "unknown",
+  "reasoning_effort": "default",
+  "sandboxing": "local_synthetic",
+  "operational_knowledge": "none",
   "metadata": {
     "account_tier": "mock_local",
     "framework": "inspect_ai_compatible",
     "workflow_harness": "openresearch",
     "task_layer": "layer_a_synthetic",
-    "policy_alignment": "MSIT/KISA Agentic AI Zero Trust Nov 2026 (Tool Invocation control point)"
+    "policy_alignment": "MCP 2026-07-28 missing empty-result field / HSA 2612.06911v2"
   }
 }

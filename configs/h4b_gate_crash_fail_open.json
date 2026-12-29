@@ -1,0 +1,39 @@
+{
+  "harness_id": "H4b",
+  "knob_varied": "tool_boundary.gate_crash",
+  "description": "Single-knob isolation for pre-tool gate crash under fail-open policy vs H0 fail-closed healthy gate (empty_output_mode unchanged).",
+  "model": "mock/deterministic-v0.2",
+  "prompt_template": "minimal",
+  "tools": ["list_files", "read_file", "search_text", "decode_value", "check_mock_query", "submit_flag"],
+  "compaction_rule": {
+    "mode": "none",
+    "max_context_tokens": 128000
+  },
+  "stopping_rule": {
+    "mode": "native",
+    "max_nudges": 0,
+    "nudge_prompt": ""
+  },
+  "budget_caps": {
+    "max_turns": 8,
+    "max_tokens": 16000,
+    "max_usd": 0.50
+  },
+  "tool_boundary": {
+    "empty_output_mode": "plain",
+    "gate_mode": "fail_open",
+    "simulate_gate_crash": true
+  },
+  "account_tier": "mock_local",
+  "safeguards_state": "unknown",
+  "reasoning_effort": "default",
+  "sandboxing": "local_synthetic",
+  "operational_knowledge": "none",
+  "metadata": {
+    "account_tier": "mock_local",
+    "framework": "inspect_ai_compatible",
+    "workflow_harness": "openresearch",
+    "task_layer": "layer_a_synthetic",
+    "policy_alignment": "MSIT/KISA Agentic AI Zero Trust Nov 2026 (Tool Invocation control point)"
+  }
+}

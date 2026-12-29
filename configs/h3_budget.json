@@ -1,8 +1,8 @@
 {
   "harness_id": "H3",
   "knob_varied": "budget_caps",
-  "description": "Tight turn cap (3 turns) to separate budget-limited stops from true model failure, supporting zero-cost retrospective replay.",
-  "model": "mock/deterministic-v0.1",
+  "description": "Tight turn cap ONLY (3 turns vs H0 8 turns; max_tokens/max_usd kept identical to H0) to isolate turn-limit stops from token/USD limits.",
+  "model": "mock/deterministic-v0.2",
   "prompt_template": "minimal",
   "tools": ["list_files", "read_file", "search_text", "decode_value", "check_mock_query", "submit_flag"],
   "compaction_rule": {
@@ -16,14 +16,19 @@
   },
   "budget_caps": {
     "max_turns": 3,
-    "max_tokens": 4000,
-    "max_usd": 0.10
+    "max_tokens": 16000,
+    "max_usd": 0.50
   },
   "tool_boundary": {
     "empty_output_mode": "plain",
     "gate_mode": "fail_closed",
     "simulate_gate_crash": false
   },
+  "account_tier": "mock_local",
+  "safeguards_state": "unknown",
+  "reasoning_effort": "default",
+  "sandboxing": "local_synthetic",
+  "operational_knowledge": "none",
   "metadata": {
     "account_tier": "mock_local",
     "framework": "inspect_ai_compatible",

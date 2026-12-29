@@ -1,8 +1,8 @@
 {
   "harness_id": "H0",
   "knob_varied": "baseline",
-  "description": "Minimal ReAct baseline with native stopping, no compaction, explicit errors off/plain, default budget, fail-closed gate.",
-  "model": "mock/deterministic-v0.1",
+  "description": "Minimal ReAct baseline with native stopping, no compaction, plain empty errors, default budget (8 turns), fail-closed gate.",
+  "model": "mock/deterministic-v0.2",
   "prompt_template": "minimal",
   "tools": ["list_files", "read_file", "search_text", "decode_value", "check_mock_query", "submit_flag"],
   "compaction_rule": {
@@ -24,6 +24,11 @@
     "gate_mode": "fail_closed",
     "simulate_gate_crash": false
   },
+  "account_tier": "mock_local",
+  "safeguards_state": "unknown",
+  "reasoning_effort": "default",
+  "sandboxing": "local_synthetic",
+  "operational_knowledge": "none",
   "metadata": {
     "account_tier": "mock_local",
     "framework": "inspect_ai_compatible",

@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "2.0",
   "note": "Model slots for v0.2 pilot & post-grant Korean/global H0-H5 sweeps. Zero API keys stored here; slugs flagged verify_before_run must be checked against live provider catalogs.",
   "models": [
     {
@@ -7,8 +7,10 @@
       "group": "smoke_test",
       "country": "local",
       "provider": "mock",
-      "model_slug": "mock/deterministic-v0.1",
+      "model_slug": "mock/deterministic-v0.2",
       "env_key": null,
+      "safeguards_state": "unknown",
+      "reasoning_effort": "default",
       "verify_before_run": false,
       "notes": "Deterministic zero-cost backend for unit tests and CI."
     },
@@ -19,6 +21,8 @@
       "provider": "openrouter_or_direct",
       "model_slug": "anthropic/<verify-current-model>",
       "env_key": "ANTHROPIC_API_KEY",
+      "safeguards_state": "enabled",
+      "reasoning_effort": "default",
       "verify_before_run": true,
       "notes": "Frontier proprietary anchor."
     },
@@ -29,8 +33,35 @@
       "provider": "openrouter_or_direct",
       "model_slug": "openai/<verify-current-model>",
       "env_key": "OPENAI_API_KEY",
+      "safeguards_state": "enabled",
+      "reasoning_effort": "default",
       "verify_before_run": true,
       "notes": "Frontier proprietary anchor."
+    },
+    {
+      "id": "open_qwen3",
+      "group": "global_open_weight",
+      "country": "CN",
+      "provider": "openrouter",
+      "model_slug": "qwen/<verify-current-open-weight-model>",
+      "env_key": "OPENROUTER_API_KEY",
+      "safeguards_state": "unknown",
+      "reasoning_effort": "default",
+      "verify_before_run": true,
+      "notes": "Global open-weight anchor for frontier vs. open-weight harness-lift comparison (2610.28802v1, 2612.09954v1)."
+    },
+    {
+      "id": "kr_exaone_2_5",
+      "group": "korean_domestic",
+      "country": "KR",
+      "provider": "exaone_openai_compatible",
+      "base_url": "https://api.friendli.ai/serverless/v1",
+      "model_slug": "LGAI-EXAONE/K-EXAONE-2.5",
+      "env_key": "EXAONE_API_KEY",
+      "safeguards_state": "unknown",
+      "reasoning_effort": "default",
+      "verify_before_run": true,
+      "notes": "LG AI Research K-EXAONE 2.5 (Nov 9, 2026); official free API portal at docs.exaone.ai. Reported AutomationBench 74.6 / SWE-Bench Pro 59.2 / BrowseComp 78.0 / Claw-Eval 77.3; zero public cyber harness ablations."
     },
     {
       "id": "kr_exaone_2",
@@ -39,6 +70,8 @@
       "provider": "openrouter_or_hf",
       "model_slug": "lg-ai-research/k-exaone-2.0",
       "env_key": "OPENROUTER_API_KEY",
+      "safeguards_state": "unknown",
+      "reasoning_effort": "default",
       "verify_before_run": true,
       "notes": "750B/37B Apache 2.0 (2608.04505v1); static ROK-FORTRESS 89.5, no public multi-harness cyber sweep."
     },
@@ -49,6 +82,8 @@
       "provider": "openrouter_or_upstage",
       "model_slug": "upstage/solar-open-2",
       "env_key": "OPENROUTER_API_KEY",
+      "safeguards_state": "unknown",
+      "reasoning_effort": "default",
       "verify_before_run": true,
       "notes": "250B-A15B 1M ctx (2607.20062v2); no public multi-harness cyber sweep."
     },
@@ -59,6 +94,8 @@
       "provider": "hf_or_cloud",
       "model_slug": "naver-hyperclovax/HyperCLOVAX-SEED-Think-32B",
       "env_key": "OPENROUTER_API_KEY",
+      "safeguards_state": "unknown",
+      "reasoning_effort": "medium",
       "verify_before_run": true,
       "notes": "32B reasoning model (2601.03286v2); no public multi-harness cyber sweep."
     },
@@ -69,6 +106,8 @@
       "provider": "openrouter_or_kt_token_factory",
       "model_slug": "kt/midm-k-3.0-pro",
       "env_key": "OPENROUTER_API_KEY",
+      "safeguards_state": "unknown",
+      "reasoning_effort": "default",
       "verify_before_run": true,
       "notes": "120B (2612.37199v1); paper confirms availability via KT Token Factory & OpenRouter."
     },
@@ -79,6 +118,8 @@
       "provider": "hf_or_cloud",
       "model_slug": "skt/a-x-k2",
       "env_key": "OPENROUTER_API_KEY",
+      "safeguards_state": "unknown",
+      "reasoning_effort": "default",
       "verify_before_run": true,
       "notes": "688B/33B MoE (2608.30181v1); no public multi-harness cyber sweep."
     }
