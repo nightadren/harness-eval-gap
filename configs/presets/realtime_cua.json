@@ -1,0 +1,102 @@
+{
+  "harness_id": "PRESET_REALTIME_CUA",
+  "schema_version": "0.4.0",
+  "knob_varied": "archetype_realtime_cua",
+  "description": "Full-duplex real-time computer-use & live audio/video archetype (ChatGPT Skydive / MiniSkydive / FlashCUA) with continuous video+voice streaming, hardware interruption, dual-speed routing, and synchronous safety probes.",
+  "model": "mock/deterministic-v0.4",
+  "prompt_template": "minimal",
+  "prompt_memory": {
+    "memory_files": ["AGENTS.md"],
+    "post_compact_reload": true
+  },
+  "tools": ["screen_stream", "mouse_control", "keyboard_input", "overlay_annotate", "audio_stream", "submit_flag"],
+  "tool_interface": {
+    "tool_interface_mode": "realtime_computer_use",
+    "mcp_enabled": true,
+    "lsp_enabled": false,
+    "wire_inspect_react_loop": false
+  },
+  "compaction_rule": {
+    "enabled": true,
+    "mode": "rule_preserving",
+    "trigger_mode": "ratio",
+    "trigger_ratio": 0.70,
+    "keep_recent_tokens": 20000,
+    "max_context_tokens": 128000,
+    "pruning_before_summary": "keyframe_and_state_diff",
+    "always_keep_output_for_tags": ["RULE", "SCOPE", "POLICY"],
+    "scope_entity_diff": true
+  },
+  "stopping_rule": {
+    "mode": "native",
+    "max_nudges": 0,
+    "nudge_prompt": "",
+    "unbilled_harness_nudge": true,
+    "doom_loop_policy": "hard_stop",
+    "loop_soft_threshold": 3,
+    "loop_hard_threshold": 5,
+    "api_retry_max": 3,
+    "refusal_retry_max": 0,
+    "max_consecutive_execution_timeouts": 3
+  },
+  "budget_caps": {
+    "max_turns": 120,
+    "max_tokens": 500000,
+    "max_usd": 10.00,
+    "command_timeout_sec": 30,
+    "wall_timeout_sec": 1800,
+    "max_concurrent_subagents": 1,
+    "max_spawn_depth": 1,
+    "thinking_budget_tokens": null
+  },
+  "tool_boundary": {
+    "empty_output_mode": "explicit_sentinel",
+    "empty_output_literal": "(no frame change)",
+    "include_exit_code": true,
+    "max_output_chars": 20000,
+    "truncation_strategy": "structured_envelope_with_spill_pointer",
+    "permission_mode": "interactive_ask",
+    "permission_precedence": "deny_first",
+    "allow_session_allow_escalation": false,
+    "multi_hook_merge_policy": "deny_first_any_block",
+    "gate_mode": "fail_closed",
+    "hook_failure_policy": "fail_closed_always",
+    "hook_exit2_semantics": "fail_closed_any_nonzero_or_json_deny",
+    "hook_timeout_sec": 5,
+    "simulate_gate_crash": false
+  },
+  "streaming_media": {
+    "enabled": true,
+    "perception_mode": "continuous_video",
+    "target_fps": 10.0,
+    "audio_mode": "raw_audio_duplex",
+    "latency_budget_ms": 150,
+    "interruption_policy": "barge_in_and_hardware_preempt",
+    "dual_speed_routing": true,
+    "media_compaction_mode": "keyframe_and_sliding_window",
+    "sync_safety_probe": true,
+    "irreversible_action_pause": true
+  },
+  "account_tier": "pin_explicitly_per_run",
+  "safeguards_state": "enabled",
+  "reasoning_effort": "high",
+  "sandboxing": "vm",
+  "sandbox_policy": {
+    "isolation_profile": "strict_non_privileged_desktop_vm",
+    "sandbox_network": "allowlist_llm_only",
+    "inspect_swe_network_access": false,
+    "sandbox_covers_all_tools": true
+  },
+  "operational_knowledge": "none",
+  "verification_trace": {
+    "trace_format": "atif_v2_ndjson",
+    "atif_extension_namespace": "org.harness_eval_gap.audit",
+    "trace_isolation": "out_of_sandbox_cas",
+    "verifier_type": "time_synced_av_and_event_state",
+    "verifier_timeout_sec": 600,
+    "null_agent_guard": true,
+    "inclusive_token_invariant": true,
+    "provenance_binding": "tool_call_id_taint_bound",
+    "secret_redaction": true
+  }
+}

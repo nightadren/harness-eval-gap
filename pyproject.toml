@@ -1,6 +1,6 @@
 [project]
 name = "harness-eval-gap"
-version = "0.3.0"
+version = "0.4.0"
 description = "One-knob cybersecurity harness-ablation suite with 8-component catalog presets, 4-way exit-2 hook semantics, Harbor ATIF-v2.0 NDJSON provenance, and UK AISI inspect_ai guards."
 readme = "README.md"
 requires-python = ">=3.11"

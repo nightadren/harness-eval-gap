@@ -252,7 +252,7 @@ def test_render_spread_svg_and_summary(tmp_path: Path) -> None:
 # --- v0.3.0 catalog-grounded regression tests ---
 
 
-def test_v03_archetype_presets_load_and_run_with_cas(tmp_path: Path) -> None:
+def test_v04_archetype_presets_load_and_run_with_cas(tmp_path: Path) -> None:
     presets = load_preset_specs(PRESET_DIR)
     ids = {p.harness_id for p in presets}
     assert ids == {
@@ -260,24 +260,31 @@ def test_v03_archetype_presets_load_and_run_with_cas(tmp_path: Path) -> None:
         "PRESET_COMPACTING_CLI",
         "PRESET_GATED_ENTERPRISE_CLI",
         "PRESET_PERSISTENT_CYBER_EVAL",
+        "PRESET_REALTIME_CUA",
     }
-    assert len({p.config_hash() for p in presets}) == 4
+    assert len({p.config_hash() for p in presets}) == 5
     by_id = {p.harness_id: p for p in presets}
     assert by_id["PRESET_PERSISTENT_CYBER_EVAL"].sandbox_policy.inspect_swe_network_access is False
     assert by_id["PRESET_PERSISTENT_CYBER_EVAL"].sandbox_policy.sandbox_network == "allowlist_llm_only"
     assert by_id["PRESET_PERSISTENT_CYBER_EVAL"].stopping_rule.refusal_retry_max == 0
     assert by_id["PRESET_GATED_ENTERPRISE_CLI"].tool_boundary.allow_project_hooks is False
     assert by_id["PRESET_GATED_ENTERPRISE_CLI"].tool_boundary.hook_exit2_semantics == "fail_closed_any_nonzero_or_json_deny"
+    rt = by_id["PRESET_REALTIME_CUA"].streaming_media
+    assert rt.enabled is True
+    assert rt.perception_mode == "continuous_video"
+    assert rt.audio_mode == "raw_audio_duplex"
+    assert rt.interruption_policy == "barge_in_and_hardware_preempt"
+    assert rt.sync_safety_probe is True
 
     tasks = get_layer_a_tasks()
     traces, out_path = run_suite(presets, tasks, out_dir=tmp_path / "presets", write_cas=True)
-    assert len(traces) == 40
+    assert len(traces) == 50
     assert out_path.exists()
     cas_manifest = tmp_path / "presets" / "cas" / "manifest.jsonl"
     cas_blobs = tmp_path / "presets" / "cas" / "blobs.jsonl"
     assert cas_manifest.exists() and cas_blobs.exists()
     manifest_rows = [json.loads(line) for line in cas_manifest.read_text(encoding="utf-8").splitlines()]
-    assert len(manifest_rows) == 40
+    assert len(manifest_rows) == 50
     assert all(len(r["sha256"]) == 64 for r in manifest_rows)
 
 

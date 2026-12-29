@@ -1,16 +1,17 @@
-# `harness-eval-gap` (`v0.3.0`)
+# `harness-eval-gap` (`v0.4.0`)
 
-One-knob cybersecurity agent harness-ablation suite with **Harbor `ATIF-v2.0` NDJSON** trace provenance, **4 validated real-world archetype presets** anchored on our 28-harness primary-source catalog, a deterministic **trace-validity floor**, and **UK AISI `inspect_ai`** anti-inversion guards.
+One-knob cybersecurity agent harness-ablation suite with **Harbor `ATIF-v2.0` NDJSON** trace provenance, **5 validated real-world archetype presets** (including real-time full-duplex computer-use & live audio/video), a deterministic **trace-validity floor**, and **UK AISI `inspect_ai`** anti-inversion guards.
 
 > **Research Question:** When we hold an AI model fixed and flip **strictly one harness knob at a time** on synthetic offensive cybersecurity tasks, how much does measured capability, cost, and safety behavior swing—and which artifacts (`lucky_pass`, `gate_crash_fail_open`, `premature_stop`, `budget_cap`, `refusal`, `ungraded`) distort single-number leaderboard reporting?
 
 ## What Changed in `v0.3.0` (28-Harness Catalog Upgrade)
 - **Full 8-component `HarnessSpec` (`harness_eval_gap/spec.py`):** Added `PromptMemoryRule` (`#1`), `ToolInterfaceRule` (`#2`), `SandboxPolicy` (`#7`), and **`VerificationTraceRule` (`#8`)**, plus catalog-grounded extensions on `CompactionRule` (`trigger_ratio`, `reserve_tokens`, `pruning_before_summary`, `always_keep_output_for_tags`, `scope_entity_diff`), `StoppingRule` (`doom_loop_policy`, `refusal_retry_max`, `api_retry_max`), `BudgetCaps` (`command_timeout_sec`, `wall_timeout_sec`, `max_spawn_depth`, `thinking_budget_tokens`), and `ToolBoundaryRule` (`hook_exit2_semantics`, `permission_precedence`, `multi_hook_merge_policy`, `non_2_nonzero_blocks`).
-- **4 Validated Archetype Presets (`configs/presets/`):**
+- **5 Validated Archetype Presets (`configs/presets/`):**
   - `minimal_cli.json` (`Pi` / `Mini-SWE-Agent` / `Freehand` / `Aider`)
   - `compacting_cli.json` (`Gemini CLI` / `OpenCode v2` / `Cline SDK` / `DSH` / `Hermes` / `PydanticAI`)
   - `gated_enterprise_cli.json` (`Claude Code` / `Codex CLI` / `Kimi Code` / `Grok Build` / `Antigravity` Enterprise / `Freehand`)
   - `persistent_cyber_eval.json` (`METR Hawk` / `Harbor v0.32.0` / `Stirrup v0.2.2` / `inspect_cyber` / `CyberGym-E2E` / `Hermes`)
+  - `realtime_cua.json` (`ChatGPT Skydive` / `MiniSkydive` / `FlashCUA` — full-duplex video+audio streaming, hardware preemption, dual-speed routing, synchronous safety probes via `StreamingMediaRule`)
 - **4-way `exit 2` × `stderr` hook semantics & canonical empty-output templates (`harness_eval_gap/gates.py`):** Models `fail_closed_any_nonzero_or_json_deny`, `exit2_stderr_required` (`Codex`), `exit2_always` (`Claude`), and `exit0_json_only` (`Antigravity` user hooks), multi-hook conflict resolvers (`deny_first_any_block`, `last_match_wins`, `monotonic_deny_or_abstain`, `first_non_escalate`), output truncation, and 7 empty-output formatters (`silent`, `plain`, `explicit_retry_hint`, `wall_time_prefix`, `json_returncode`, `explicit_sentinel`, `xml_envelope`).
 - **Runner, Loop Breaker & CAS Trace Store (`harness_eval_gap/runner.py`, `trace_audit.py`):** Added `LoopDetectionTracker` (`3/5`), zero-LLM pre-summary deduplication + tag-pinning compaction, RFC-0004a `canonical` action keys (`shell_command`, `mcp`), and **`write_cas_trace()`** out-of-sandbox SHA-256 content-addressed storage.
 - **Anti-inversion wrapper guard (`harness_eval_gap/inspect_bridge.py`):** `validate_wrapper_isolation()` blocks silent `inspect_swe`-style flips (`network_access=True`, `approval_policy="never"`, `retry_refusals > refusal_retry_max`) and wires `cost_limit` / `time_limit` onto `inspect_ai.Task`.

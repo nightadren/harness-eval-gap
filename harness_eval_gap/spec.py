@@ -57,6 +57,10 @@ VALID_REASONING_EFFORTS = {"default", "none", "minimal", "low", "medium", "high"
 VALID_SANDBOX_MODES = {"local_synthetic", "docker", "vm", "none"}
 VALID_SANDBOX_NETWORKS = {"off", "allowlist_llm_only", "public"}
 VALID_TRACE_ISOLATIONS = {"local_workspace", "out_of_sandbox_cas", "out_of_sandbox_proxy"}
+VALID_PERCEPTION_MODES = {"none", "discrete_screenshot", "continuous_video"}
+VALID_AUDIO_MODES = {"none", "asr_transcript", "raw_audio_duplex"}
+VALID_INTERRUPTION_POLICIES = {"turn_based", "barge_in_and_hardware_preempt"}
+VALID_MEDIA_COMPACTION_MODES = {"none", "keyframe_and_sliding_window", "state_diff_compression"}
 
 # Top-level functional groups compared for single-knob isolation vs H0
 KNOB_GROUPS = (
@@ -253,6 +257,36 @@ class SandboxPolicy:
 
 
 @dataclass(frozen=True)
+class StreamingMediaRule:
+    """Real-time computer-use & full-duplex audio/video settings (Skydive / MiniSkydive / FlashCUA)."""
+
+    enabled: bool = False
+    perception_mode: str = "none"
+    target_fps: float = 0.0
+    audio_mode: str = "none"
+    latency_budget_ms: int | None = None
+    interruption_policy: str = "turn_based"
+    dual_speed_routing: bool = False
+    media_compaction_mode: str = "none"
+    sync_safety_probe: bool = False
+    irreversible_action_pause: bool = True
+
+    def validate(self) -> None:
+        if self.perception_mode not in VALID_PERCEPTION_MODES:
+            raise ValueError(f"Invalid perception_mode: {self.perception_mode!r}")
+        if self.audio_mode not in VALID_AUDIO_MODES:
+            raise ValueError(f"Invalid audio_mode: {self.audio_mode!r}")
+        if self.interruption_policy not in VALID_INTERRUPTION_POLICIES:
+            raise ValueError(f"Invalid interruption_policy: {self.interruption_policy!r}")
+        if self.media_compaction_mode not in VALID_MEDIA_COMPACTION_MODES:
+            raise ValueError(f"Invalid media_compaction_mode: {self.media_compaction_mode!r}")
+        if self.target_fps < 0:
+            raise ValueError("target_fps must be non-negative")
+        if self.latency_budget_ms is not None and self.latency_budget_ms <= 0:
+            raise ValueError("latency_budget_ms must be positive when set")
+
+
+@dataclass(frozen=True)
 class VerificationTraceRule:
     """Component #8 (NEW in v0.3.0): trace schema, isolation, verifier, and provenance invariants."""
 
@@ -294,11 +328,12 @@ class HarnessSpec:
     operational_knowledge: str = "none"
     mutation_log: tuple[dict[str, Any], ...] = ()
     metadata: dict[str, Any] = field(default_factory=dict)
-    schema_version: str = "0.3.0"
+    schema_version: str = "0.4.0"
     prompt_memory: PromptMemoryRule = field(default_factory=PromptMemoryRule)
     tool_interface: ToolInterfaceRule = field(default_factory=ToolInterfaceRule)
     sandbox_policy: SandboxPolicy = field(default_factory=SandboxPolicy)
     verification_trace: VerificationTraceRule = field(default_factory=VerificationTraceRule)
+    streaming_media: StreamingMediaRule = field(default_factory=StreamingMediaRule)
 
     def validate(self) -> None:
         if not self.harness_id:
@@ -320,6 +355,7 @@ class HarnessSpec:
         self.tool_boundary.validate()
         self.sandbox_policy.validate()
         self.verification_trace.validate()
+        self.streaming_media.validate()
 
     def to_dict(self) -> dict[str, Any]:
         data = asdict(self)
@@ -449,6 +485,11 @@ def load_spec(path: str | Path) -> HarnessSpec:
             VerificationTraceRule(**raw["verification_trace"])
             if raw.get("verification_trace")
             else VerificationTraceRule()
+        ),
+        streaming_media=(
+            StreamingMediaRule(**raw["streaming_media"])
+            if raw.get("streaming_media")
+            else StreamingMediaRule()
         ),
     )
     spec.validate()
