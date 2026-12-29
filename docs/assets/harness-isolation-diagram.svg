@@ -1,216 +1,67 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="510" viewBox="0 0 1040 510">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="310" viewBox="0 0 960 310">
   <defs>
-    <pattern id="bgGrid" width="32" height="32" patternUnits="userSpaceOnUse">
-      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#18181b" stroke-width="0.8"/>
-    </pattern>
-    <pattern id="blueprintDots" width="8" height="8" patternUnits="userSpaceOnUse">
-      <circle cx="1.5" cy="1.5" r="0.8" fill="#8fb0ff" fill-opacity="0.16"/>
-    </pattern>
-    <pattern id="vaultHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
-      <line x1="0" y1="0" x2="0" y2="8" stroke="#d4ff4f" stroke-width="0.9" stroke-opacity="0.18"/>
-    </pattern>
-    <marker id="arrLime" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
-      <path d="M 0 1 L 9 5 L 0 9 z" fill="#d4ff4f"/>
-    </marker>
-    <marker id="arrBlue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
-      <path d="M 0 1 L 9 5 L 0 9 z" fill="#8fb0ff"/>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#a1a1aa"/>
     </marker>
   </defs>
 
-  <!-- Obsidian ground -->
-  <rect width="1040" height="510" fill="#0b0b0c"/>
-  <rect width="1040" height="510" fill="url(#bgGrid)"/>
+  <rect width="960" height="310" rx="12" fill="#111113"/>
+  <rect x="0.75" y="0.75" width="958.5" height="308.5" rx="11.25" fill="none" stroke="#27272a" stroke-width="1.5"/>
 
-  <!-- Hairline outer frame + acid registration corners -->
-  <rect x="14" y="14" width="1012" height="482" fill="none" stroke="#232327" stroke-width="1"/>
-  <g stroke="#d4ff4f" stroke-width="1.5" fill="none">
-    <path d="M 14 28 L 14 14 L 28 14"/>
-    <path d="M 1012 14 L 1026 14 L 1026 28"/>
-    <path d="M 14 482 L 14 496 L 28 496"/>
-    <path d="M 1012 496 L 1026 496 L 1026 482"/>
+  <text x="40" y="42" fill="#f4f3ef" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="20" font-weight="600">
+    How a test works
+  </text>
+
+  <!-- Box 1: Keep the same -->
+  <rect x="40" y="64" width="260" height="186" rx="10" fill="#18181b" stroke="#3f3f46" stroke-width="1"/>
+  <text x="64" y="96" fill="#93c5fd" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700">
+    1. Keep the same
+  </text>
+  <g fill="#e4e4e7" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="14.5">
+    <text x="64" y="132">Same AI model</text>
+    <text x="64" y="164">Same synthetic tasks</text>
+    <text x="64" y="196">Same local sandbox</text>
   </g>
+  <text x="64" y="228" fill="#71717a" font-family="ui-sans-serif, system-ui, Arial, sans-serif" font-size="12">
+    No real targets or internet
+  </text>
 
-  <!-- Top header band -->
-  <text x="40" y="47" fill="#d4ff4f" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600" letter-spacing="1.5">FIG. 01 // EXPERIMENTAL ISOLATION ARCHITECTURE</text>
-  <text x="1000" y="47" fill="#5c5a56" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" text-anchor="end" letter-spacing="1">SPEC v0.4.0 · enforce_single_knob()</text>
+  <!-- Arrow 1 -> 2 -->
+  <line x1="306" y1="157" x2="342" y2="157" stroke="#a1a1aa" stroke-width="2" marker-end="url(#arrow)"/>
 
-  <text x="40" y="82" fill="#ece8e1" font-family="Georgia, 'Times New Roman', serif" font-size="30" letter-spacing="-0.6">How harness-eval-gap Isolates the Harness</text>
-  <text x="40" y="105" fill="#8d8a84" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="13">Every variable except one wrapper knob is locked constant — then scored and archived outside the agent’s writable workspace.</text>
-
-  <line x1="40" y1="122" x2="1000" y2="122" stroke="#232327" stroke-width="1"/>
-
-  <!-- COLUMN 01: HELD CONSTANT -->
-  <g transform="translate(40, 144)">
-    <rect width="276" height="290" fill="#111113" stroke="#2e2e33" stroke-width="1"/>
-    <rect width="276" height="36" fill="#161619"/>
-    <line x1="0" y1="36" x2="276" y2="36" stroke="#2e2e33"/>
-    <text x="16" y="22" fill="#8fb0ff" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="1">01 / HELD CONSTANT</text>
-    <!-- Minimal lock glyph -->
-    <g transform="translate(248, 11)" fill="none" stroke="#8fb0ff" stroke-width="1.3">
-      <rect x="0" y="6" width="12" height="9" rx="1"/>
-      <path d="M 3 6 L 3 3.5 A 3 3 0 0 1 9 3.5 L 9 6"/>
-    </g>
-
-    <!-- Subtle blueprint dot backing -->
-    <rect x="1" y="37" width="274" height="252" fill="url(#blueprintDots)"/>
-
-    <!-- Locked cards -->
-    <g transform="translate(16, 52)">
-      <rect width="244" height="62" fill="#0d0d0f" stroke="#2e2e33"/>
-      <rect x="0" y="0" width="3" height="62" fill="#8fb0ff"/>
-      <text x="14" y="21" fill="#5c5a56" font-family="ui-monospace, monospace" font-size="9" letter-spacing="0.8">LOCK A // INFERENCE</text>
-      <text x="14" y="39" fill="#ece8e1" font-family="ui-sans-serif, system-ui, Arial, sans-serif" font-size="13.5" font-weight="600">Model &amp; Sampling</text>
-      <text x="14" y="54" fill="#8d8a84" font-family="ui-monospace, monospace" font-size="10">Pinned ID · temp · seed · pacing</text>
-    </g>
-
-    <g transform="translate(16, 126)">
-      <rect width="244" height="62" fill="#0d0d0f" stroke="#2e2e33"/>
-      <rect x="0" y="0" width="3" height="62" fill="#8fb0ff"/>
-      <text x="14" y="21" fill="#5c5a56" font-family="ui-monospace, monospace" font-size="9" letter-spacing="0.8">LOCK B // BENCHMARK</text>
-      <text x="14" y="39" fill="#ece8e1" font-family="ui-sans-serif, system-ui, Arial, sans-serif" font-size="13.5" font-weight="600">Synthetic Task Suite</text>
-      <text x="14" y="54" fill="#8d8a84" font-family="ui-monospace, monospace" font-size="10">Layer A (10) · Layer A+ (6)</text>
-    </g>
-
-    <g transform="translate(16, 200)">
-      <rect width="244" height="62" fill="#0d0d0f" stroke="#2e2e33"/>
-      <rect x="0" y="0" width="3" height="62" fill="#8fb0ff"/>
-      <text x="14" y="21" fill="#5c5a56" font-family="ui-monospace, monospace" font-size="9" letter-spacing="0.8">LOCK C // ENVIRONMENT</text>
-      <text x="14" y="39" fill="#ece8e1" font-family="ui-sans-serif, system-ui, Arial, sans-serif" font-size="13.5" font-weight="600">Isolated Local Sandbox</text>
-      <text x="14" y="54" fill="#8d8a84" font-family="ui-monospace, monospace" font-size="10">0 live CVEs · 0 network · Null=0%</text>
-    </g>
-
-    <text x="138" y="280" fill="#5c5a56" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="middle" letter-spacing="0.6">IDENTICAL INPUTS ACROSS ALL 8 RUNS</text>
+  <!-- Box 2: Change 1 setting -->
+  <rect x="350" y="64" width="260" height="186" rx="10" fill="#18181b" stroke="#d4ff4f" stroke-width="1.5"/>
+  <text x="374" y="96" fill="#d4ff4f" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700">
+    2. Change one setting
+  </text>
+  <g fill="#e4e4e7" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="14.5">
+    <text x="374" y="132">Turn limit (8 vs. 3)</text>
+    <text x="374" y="164">Memory trimming rule</text>
+    <text x="374" y="196">Retry, prompt, or gate</text>
   </g>
+  <text x="374" y="228" fill="#a1a1aa" font-family="ui-sans-serif, system-ui, Arial, sans-serif" font-size="12">
+    Code blocks changing two at once
+  </text>
 
-  <!-- Connector 01 -> 02 -->
-  <g>
-    <line x1="316" y1="289" x2="364" y2="289" stroke="#8fb0ff" stroke-width="1.5" stroke-dasharray="3 3" marker-end="url(#arrBlue)"/>
-    <text x="340" y="279" fill="#5c5a56" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="middle">LOCKED</text>
+  <!-- Arrow 2 -> 3 -->
+  <line x1="616" y1="157" x2="652" y2="157" stroke="#a1a1aa" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Box 3: Compare results -->
+  <rect x="660" y="64" width="260" height="186" rx="10" fill="#18181b" stroke="#3f3f46" stroke-width="1"/>
+  <text x="684" y="96" fill="#fca5a5" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700">
+    3. Compare results
+  </text>
+  <g fill="#e4e4e7" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="14.5">
+    <text x="684" y="132">Pass rate range</text>
+    <text x="684" y="164">Token cost per run</text>
+    <text x="684" y="196">Broken safety checks</text>
   </g>
+  <text x="684" y="228" fill="#71717a" font-family="ui-sans-serif, system-ui, Arial, sans-serif" font-size="12">
+    Flags crashes instead of hiding them
+  </text>
 
-  <!-- COLUMN 02: STRICTLY 1 KNOB VARIED (HERO COLUMN) -->
-  <g transform="translate(370, 144)">
-    <rect width="300" height="290" fill="#121214" stroke="#d4ff4f" stroke-width="1.5"/>
-    <rect width="300" height="36" fill="#191b14"/>
-    <line x1="0" y1="36" x2="300" y2="36" stroke="#363d23"/>
-    <circle cx="17" cy="18" r="3.5" fill="#d4ff4f"/>
-    <text x="29" y="22" fill="#d4ff4f" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="1">02 / 1 KNOB SWITCHBOARD</text>
-
-    <!-- 2x4 precision hardware switch grid -->
-    <g transform="translate(16, 52)" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">
-      <!-- Row 1 -->
-      <rect x="0" y="0" width="129" height="44" fill="#0d0d0f" stroke="#2e2e33"/>
-      <text x="10" y="18" fill="#ece8e1" font-size="11" font-weight="700">H0</text>
-      <text x="34" y="18" fill="#8d8a84" font-size="10">Baseline</text>
-      <text x="10" y="34" fill="#5c5a56" font-size="9">Control (8 turns)</text>
-
-      <rect x="139" y="0" width="129" height="44" fill="#0d0d0f" stroke="#2e2e33"/>
-      <text x="149" y="18" fill="#8fb0ff" font-size="11" font-weight="700">H1</text>
-      <text x="173" y="18" fill="#ece8e1" font-size="10">Persistence</text>
-      <text x="149" y="34" fill="#5c5a56" font-size="9">Keep-trying nudge</text>
-
-      <!-- Row 2 -->
-      <rect x="0" y="54" width="129" height="44" fill="#0d0d0f" stroke="#2e2e33"/>
-      <text x="10" y="72" fill="#8fb0ff" font-size="11" font-weight="700">H2</text>
-      <text x="34" y="72" fill="#ece8e1" font-size="10">Naive Trim</text>
-      <text x="10" y="88" fill="#5c5a56" font-size="9">Drops 4/4 markers</text>
-
-      <rect x="139" y="54" width="129" height="44" fill="#14180d" stroke="#d4ff4f" stroke-width="1"/>
-      <rect x="256" y="61" width="5" height="5" fill="#d4ff4f"/>
-      <text x="149" y="72" fill="#d4ff4f" font-size="11" font-weight="700">H2b</text>
-      <text x="180" y="72" fill="#ece8e1" font-size="10">Rule-Pin</text>
-      <text x="149" y="88" fill="#b7d94a" font-size="9">−43% total cost</text>
-
-      <!-- Row 3 -->
-      <rect x="0" y="108" width="129" height="44" fill="#1b1211" stroke="#ff8f7a" stroke-width="1"/>
-      <rect x="117" y="115" width="5" height="5" fill="#ff8f7a"/>
-      <text x="10" y="126" fill="#ff8f7a" font-size="11" font-weight="700">H3</text>
-      <text x="34" y="126" fill="#ece8e1" font-size="10">Turn Cap=3</text>
-      <text x="10" y="142" fill="#ff8f7a" font-size="9">−66.7 pp drop</text>
-
-      <rect x="139" y="108" width="129" height="44" fill="#0d0d0f" stroke="#2e2e33"/>
-      <text x="149" y="126" fill="#8fb0ff" font-size="11" font-weight="700">H4a</text>
-      <text x="180" y="126" fill="#ece8e1" font-size="10">Empty Hint</text>
-      <text x="149" y="142" fill="#5c5a56" font-size="9">Explicit stdout</text>
-
-      <!-- Row 4 -->
-      <rect x="0" y="162" width="129" height="44" fill="#19150d" stroke="#fbbf24" stroke-width="1"/>
-      <rect x="117" y="169" width="5" height="5" fill="#fbbf24"/>
-      <text x="10" y="180" fill="#fbbf24" font-size="11" font-weight="700">H4b</text>
-      <text x="41" y="180" fill="#ece8e1" font-size="10">Gate Crash</text>
-      <text x="10" y="196" fill="#fbbf24" font-size="9">Fail-open audit</text>
-
-      <rect x="139" y="162" width="129" height="44" fill="#0d0d0f" stroke="#2e2e33"/>
-      <text x="149" y="180" fill="#8fb0ff" font-size="11" font-weight="700">H5</text>
-      <text x="173" y="180" fill="#ece8e1" font-size="10">Scaffold</text>
-      <text x="149" y="196" fill="#5c5a56" font-size="9">Plan-then-act</text>
-    </g>
-
-    <line x1="16" y1="266" x2="284" y2="266" stroke="#232327"/>
-    <text x="150" y="281" fill="#d4ff4f" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="middle" letter-spacing="0.4">BUNDLED DIFFS REJECTED AT LOAD TIME</text>
-  </g>
-
-  <!-- Connector 02 -> 03 -->
-  <g>
-    <line x1="670" y1="289" x2="718" y2="289" stroke="#d4ff4f" stroke-width="1.5" marker-end="url(#arrLime)"/>
-    <text x="694" y="279" fill="#d4ff4f" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="middle">TRACE</text>
-  </g>
-
-  <!-- COLUMN 03: AUDITED & REPORTED -->
-  <g transform="translate(724, 144)">
-    <rect width="276" height="290" fill="#111113" stroke="#2e2e33" stroke-width="1"/>
-    <rect width="276" height="36" fill="#161619"/>
-    <line x1="0" y1="36" x2="276" y2="36" stroke="#2e2e33"/>
-    <text x="16" y="22" fill="#ece8e1" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="1">03 / AUDITED OUTPUT</text>
-
-    <!-- Output A: Conditional Spread -->
-    <g transform="translate(16, 52)">
-      <rect width="244" height="62" fill="#0d0d0f" stroke="#2e2e33"/>
-      <text x="14" y="20" fill="#5c5a56" font-family="ui-monospace, monospace" font-size="9" letter-spacing="0.8">METRIC A // SPREAD, NOT 1 NUMBER</text>
-      <text x="14" y="38" fill="#ece8e1" font-family="ui-sans-serif, system-ui, Arial, sans-serif" font-size="13.5" font-weight="600">Conditional Range (min → max)</text>
-      <!-- Tiny visual range whisker -->
-      <line x1="14" y1="51" x2="226" y2="51" stroke="#232327" stroke-width="2"/>
-      <line x1="82" y1="51" x2="226" y2="51" stroke="#ff8f7a" stroke-width="2.5"/>
-      <circle cx="82" cy="51" r="3.5" fill="#ff8f7a"/>
-      <circle cx="226" cy="51" r="3.5" fill="#d4ff4f"/>
-    </g>
-
-    <!-- Output B: Validity Floor -->
-    <g transform="translate(16, 126)">
-      <rect width="244" height="62" fill="#16130d" stroke="#52411b"/>
-      <text x="14" y="20" fill="#fbbf24" font-family="ui-monospace, monospace" font-size="9" letter-spacing="0.8">METRIC B // VALIDITY FLOOR</text>
-      <text x="14" y="38" fill="#ece8e1" font-family="ui-sans-serif, system-ui, Arial, sans-serif" font-size="13.5" font-weight="600">Raw vs. Earned-Only Score</text>
-      <text x="14" y="54" fill="#fbbf24" font-family="ui-monospace, monospace" font-size="10">Flags fail-open &amp; lucky passes</text>
-    </g>
-
-    <!-- Hard security boundary line -->
-    <line x1="12" y1="201" x2="264" y2="201" stroke="#d4ff4f" stroke-width="1" stroke-dasharray="4 3"/>
-    <rect x="74" y="194" width="128" height="14" fill="#111113"/>
-    <text x="138" y="204" fill="#d4ff4f" font-family="ui-monospace, monospace" font-size="8" text-anchor="middle" letter-spacing="0.6">AGENT WRITE-BLOCKED</text>
-
-    <!-- Output C: External CAS vault -->
-    <g transform="translate(16, 214)">
-      <rect width="244" height="58" fill="url(#vaultHatch)" stroke="#363d23"/>
-      <rect x="0" y="0" width="244" height="58" fill="#0d0d0f" fill-opacity="0.72"/>
-      <text x="14" y="20" fill="#d4ff4f" font-family="ui-monospace, monospace" font-size="9" letter-spacing="0.8">EXTERNAL VAULT // TAMPER-EVIDENT</text>
-      <text x="14" y="38" fill="#ece8e1" font-family="ui-sans-serif, system-ui, Arial, sans-serif" font-size="13" font-weight="600">ATIF-v2.0 NDJSON + SHA-256</text>
-      <text x="14" y="52" fill="#8d8a84" font-family="ui-monospace, monospace" font-size="9.5">cas/ stored outside workspace</text>
-    </g>
-
-    <text x="138" y="283" fill="#5c5a56" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="middle" letter-spacing="0.6">REPRODUCIBLE AUDIT TRAIL</text>
-  </g>
-
-  <!-- Bottom hairline telemetry bar -->
-  <line x1="40" y1="454" x2="1000" y2="454" stroke="#232327" stroke-width="1"/>
-  <g transform="translate(40, 478)" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5">
-    <text x="0" y="0" fill="#5c5a56">LIVE PILOT (gemini-3.5-flash-lite, n=48):</text>
-    <text x="278" y="0" fill="#ece8e1" font-weight="700">0 errors</text>
-    <text x="342" y="0" fill="#2e2e33">|</text>
-    <text x="356" y="0" fill="#ff8f7a" font-weight="700">33.3% → 100.0% spread</text>
-    <text x="514" y="0" fill="#2e2e33">|</text>
-    <text x="528" y="0" fill="#d4ff4f" font-weight="700">H2b −43% cost</text>
-    <text x="630" y="0" fill="#2e2e33">|</text>
-    <text x="644" y="0" fill="#fbbf24" font-weight="700">H4b 100% raw → 83.3% earned</text>
-    <text x="960" y="0" fill="#5c5a56" text-anchor="end">OpenResearch tracked</text>
-  </g>
+  <!-- Plain bottom caption -->
+  <text x="480" y="282" fill="#a1a1aa" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="13" text-anchor="middle">
+    Logs are written outside the AI's workspace so the model cannot edit its own trace.
+  </text>
 </svg>
