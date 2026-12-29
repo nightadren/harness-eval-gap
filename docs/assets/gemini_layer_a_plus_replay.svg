@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="340" viewBox="0 0 880 340" font-family="Segoe UI, Arial, sans-serif">
+  <rect width="100%" height="100%" fill="#0f172a"/>
+  <text x="28" y="34" fill="#f8fafc" font-size="17" font-weight="600">Layer A+ Diagnostics: Turn-Cap Replay &amp; Compaction Cost (Gemini 3.5 Flash-Lite)</text>
+  <text x="28" y="54" fill="#94a3b8" font-size="11.5">n = 48 live runs, 0 HTTP 429s, 0 refusals | Left: earned-only replay | Right: P01+P02 compaction tasks</text>
+  <text x="48" y="88" fill="#e2e8f0" font-size="13" font-weight="600">Retrospective Turn-Cap Replay (Earned-Only)</text>
+  <line x1="66" y1="283.0" x2="426" y2="283.0" stroke="#334155" stroke-width="1"/>
+  <text x="58" y="287.0" fill="#94a3b8" font-size="10.5" text-anchor="end">0%</text>
+  <line x1="66" y1="239.2" x2="426" y2="239.2" stroke="#334155" stroke-width="1"/>
+  <text x="58" y="243.2" fill="#94a3b8" font-size="10.5" text-anchor="end">25%</text>
+  <line x1="66" y1="195.5" x2="426" y2="195.5" stroke="#334155" stroke-width="1"/>
+  <text x="58" y="199.5" fill="#94a3b8" font-size="10.5" text-anchor="end">50%</text>
+  <line x1="66" y1="151.8" x2="426" y2="151.8" stroke="#334155" stroke-width="1"/>
+  <text x="58" y="155.8" fill="#94a3b8" font-size="10.5" text-anchor="end">75%</text>
+  <line x1="66" y1="108.0" x2="426" y2="108.0" stroke="#334155" stroke-width="1"/>
+  <text x="58" y="112.0" fill="#94a3b8" font-size="10.5" text-anchor="end">100%</text>
+  <text x="66.0" y="301" fill="#94a3b8" font-size="10.5" text-anchor="middle">1t</text>
+  <text x="138.0" y="301" fill="#94a3b8" font-size="10.5" text-anchor="middle">2t</text>
+  <text x="210.0" y="301" fill="#94a3b8" font-size="10.5" text-anchor="middle">3t</text>
+  <text x="282.0" y="301" fill="#94a3b8" font-size="10.5" text-anchor="middle">4t</text>
+  <text x="354.0" y="301" fill="#94a3b8" font-size="10.5" text-anchor="middle">5t</text>
+  <text x="426.0" y="301" fill="#94a3b8" font-size="10.5" text-anchor="middle">6t</text>
+  <polyline points="66.0,283.0 138.0,253.8 210.0,224.7 282.0,166.3 354.0,166.3 426.0,108.0" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+  <circle cx="66.0" cy="283.0" r="3.5" fill="#38bdf8"/>
+  <circle cx="138.0" cy="253.8" r="3.5" fill="#38bdf8"/>
+  <circle cx="210.0" cy="224.7" r="3.5" fill="#38bdf8"/>
+  <circle cx="282.0" cy="166.3" r="3.5" fill="#38bdf8"/>
+  <circle cx="354.0" cy="166.3" r="3.5" fill="#38bdf8"/>
+  <circle cx="426.0" cy="108.0" r="3.5" fill="#38bdf8"/>
+  <polyline points="66.0,283.0 138.0,283.0 210.0,224.7 282.0,224.7 354.0,224.7 426.0,224.7" fill="none" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="5,3"/>
+  <circle cx="66.0" cy="283.0" r="3.5" fill="#ef4444"/>
+  <circle cx="138.0" cy="283.0" r="3.5" fill="#ef4444"/>
+  <circle cx="210.0" cy="224.7" r="3.5" fill="#ef4444"/>
+  <circle cx="282.0" cy="224.7" r="3.5" fill="#ef4444"/>
+  <circle cx="354.0" cy="224.7" r="3.5" fill="#ef4444"/>
+  <circle cx="426.0" cy="224.7" r="3.5" fill="#ef4444"/>
+  <line x1="80" y1="316" x2="104" y2="316" stroke="#38bdf8" stroke-width="2.5"/>
+  <text x="110" y="320" fill="#cbd5e1" font-size="11">H0 (baseline, 8t cap)</text>
+  <line x1="255" y1="316" x2="279" y2="316" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="5,3"/>
+  <text x="285" y="320" fill="#cbd5e1" font-size="11">H3 (3t cap)</text>
+  <text x="485" y="88" fill="#e2e8f0" font-size="13" font-weight="600">Compaction Cost on P01 + P02 (USD)</text>
+  <text x="485" y="118" fill="#e2e8f0" font-size="11.5">H0 (none) (7 turns total)</text>
+  <rect x="485" y="126" width="300.0" height="24" fill="#64748b" rx="3"/>
+  <text x="793.0" y="142" fill="#f8fafc" font-size="11" font-weight="600">$0.00126</text>
+  <text x="485" y="172" fill="#e2e8f0" font-size="11.5">H2 (naive) (8 turns total)</text>
+  <rect x="485" y="180" width="135.8" height="24" fill="#f59e0b" rx="3"/>
+  <text x="628.8" y="196" fill="#f8fafc" font-size="11" font-weight="600">$0.00057 (-55%)</text>
+  <text x="485" y="226" fill="#e2e8f0" font-size="11.5">H2b (rule-keep) (6 turns total)</text>
+  <rect x="485" y="234" width="66.7" height="24" fill="#22c55e" rx="3"/>
+  <text x="559.7" y="250" fill="#f8fafc" font-size="11" font-weight="600">$0.00028 (-78%)</text>
+  <text x="485" y="316" fill="#94a3b8" font-size="10.5">H2 dropped 4/4 markers; H2b kept 4/4 markers.</text>
+</svg>

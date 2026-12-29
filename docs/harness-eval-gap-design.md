@@ -101,5 +101,5 @@ harness-eval-gap/
 | Phase | Deliverable | Exit check |
 | :--- | :--- | :--- |
 | **v0.1 (Immediate)** | Scaffold repo, `spec.py`, `gates.py`, 8–12 Layer A local cyber tasks, `runner.py`, `trace_audit.py`, and zero-cost smoke tests checking `H0`–`H5` | `pytest` passes; mock runs write valid JSON/ATIF-compatible traces and a sample spread table |
-| **v0.2 (First real model runs)** | Wire live model backend (Inspect AI / OpenRouter / Anthropic / OpenAI / free K-EXAONE API) and `analyze_spread.py` plots | Pilot sweep comparing 1 frontier model vs. 1 open-weight model across `H0`–`H5` (flagging refusal/tier confounds) |
+| **v0.2–v0.4 (First live pilot)** | Live single-model Layer A+ pilot **completed Dec 29, 2026** (`google/gemini-3.5-flash-lite`, `48/48` clean runs, `33.3% → 100.0%` spread, `H2b` `-43%` total cost vs. `H0`, `H4b` caught `100.0%` raw vs. `83.3%` earned). Remaining: wire multi-model backends (OpenRouter / Anthropic / OpenAI / free K-EXAONE API) | Cross-model sweep comparing frontier, global open-weight, and Korean domestic models across `H0`–`H5` (flagging refusal and tier confounds) |
 | **v1.0 (Grant & Korea release)** | Add Layer B Docker `inspect_evals` adapter (Cybench / InterCode-CTF subset), Layer C scope/defensive canary, and EN/KR executive report | Reproducible public release ready for BlueDot submission and Seoul outreach |

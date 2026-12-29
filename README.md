@@ -145,10 +145,25 @@ uv run python -m analysis.plot_spread runs/smoke_v04/traces.jsonl --out docs/ass
 
 ```bash
 # Set GEMINI_API_KEY in your environment first (never commit .env)
-uv run python -m harness_eval_gap.live_gemini --model gemini-2.5-flash --out runs/gemini_pilot
+uv run python -m harness_eval_gap.live_gemini --suite layer_a_plus --model gemini-3.5-flash-lite --min-interval 4.5 --out runs/gemini_layer_a_plus
 ```
 
 </details>
+
+---
+
+## Live Gemini pilot results (`v0.4.0`)
+
+We ran all 8 single-knob environments (`H0`–`H5`) against 6 harder synthetic Layer A+ tasks using **`google/gemini-3.5-flash-lite`** on a free-tier `GEMINI_API_KEY` (`$0` paid spend, `4.5s` request pacing; `gemini-2.5-flash` returned HTTP 404 as deprecated for new users). All **48/48 runs** finished cleanly with 0 HTTP 429 errors, 0 API errors, and 0 refusals (`887.6s` wall time, `140,633` input / `4,501` output tokens, est. cost `\$0.01585`, `389` `ATIF-v2.0` records).
+
+- **66.7 pp spread on the same model:** Pass rate dropped from **`100.0%` (`6/6`)** in `H0` (`max_turns=8`) to **`33.3%` (`2/6`)** in `H3` (`max_turns=3`, 4 `budget_cap` stops).
+- **Rule-preserving compaction cuts cost and keeps markers (`P01` + `P02`):** Naive summary compaction (`H2`) dropped **`4/4`** late markers/rules (`P01`: `5,645 → 844` chars; `P02`: `5,226 → 844` chars) and needed recovery searches (`8` turns, `\$0.00057`). Rule-preserving compaction (`H2b`) kept **`4/4`** markers (`P01`: `5,645 → 38` chars; `P02`: `5,226 → 63` chars), finished in `6` turns, and cost `\$0.00028` (**-78%** vs. `H0`'s `\$0.00126` on `P01+P02`, and **-43%** total suite cost vs. `H0`).
+- **Validity floor caught a crashed gate (`H4b`):** On `P06_gated_audit_tail`, the model recovered the flag during a simulated fail-open gate crash. Raw pass rate stayed **`100.0%` (`6/6`)**, while earned pass rate dropped to **`83.3%` (`5/6`)**.
+- **Scope note:** This pilot covers one model on synthetic tasks. `H1` (`0` nudges), `H4a`, and `H5` all hit the `6/6` ceiling, so separating those knobs requires harder Docker Layer B tasks and cross-model runs (frontier, open-weight, and Korean domestic models).
+
+![Layer A+ live Gemini spread chart](docs/assets/gemini_layer_a_plus_spread.svg)
+
+![Layer A+ turn-cap replay and compaction cost](docs/assets/gemini_layer_a_plus_replay.svg)
 
 ---
 
