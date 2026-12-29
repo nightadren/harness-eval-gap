@@ -11,7 +11,7 @@
 
 Built by **Adrian Juarez**.
 
-AI leaderboards report one score per model, but they rarely say which wrapper ran around it. We mapped **every relevant frontier lab, safety institute, community cybersecurity benchmark, and agent harness** for how capability is measured inside harnesses, then built a small Python toolkit that changes one wrapper setting at a time.
+Frontier testing reports one score per model, with no record of the wrapper around it. We checked 24 frontier labs, 24 safety institutes, 59 cybersecurity benchmarks, and 28+ agent tools, then built a small Python toolkit that changes one wrapper setting at a time.
 
 ---
 
@@ -45,19 +45,17 @@ Each run writes an `ATIF-v2.0` log and a SHA-256 checksum inside a separate `cas
 ```
 </details>
 
-### Five recurring failure modes we found in the wild
-
-Across 24 frontier labs, 24 safety institutes, 59 community cybersecurity benchmarks, and 28+ real-world agent harnesses, five problems kept showing up:
+### Five common problems in agent wrappers
 
 <p align="center">
-  <img src="docs/assets/architecture.svg" alt="Anatomy of an agent harness showing the five recurring failure modes around a fixed model" width="100%" />
+  <img src="docs/assets/architecture.svg" alt="Simple diagram of the five common problems found inside agent wrappers." width="100%" />
 </p>
 
-1. **Broken safety checks let commands run.** When a safety hook crashes or times out, most coding agents let the command go through (`fail-open`) instead of stopping.
-2. **Silent tool output confuses models.** Some harnesses tell the model a command succeeded and printed nothing. Others return a blank screen with no exit code, so models stop early or loop.
-3. **Memory summaries drop late rules.** Harnesses trim old history anywhere from `50%` to `90%` full, and instructions near the end can disappear during summarization.
-4. **Testing wrappers change the rules.** Some evaluation wrappers turn internet access on, turn approval prompts off, or retry after a refusal, so scores across labs do not compare fairly.
-5. **Logs sit inside the AI's reach.** Most tools save logs inside the same folder the agent uses instead of locking them in a separate tamper-evident vault.
+1. **Crashed safety checks let commands run.** When a safety hook crashes or times out, the agent executes the command.
+2. **Blank tool replies confuse the model.** A missing exit code makes the model stop early or repeat itself.
+3. **History summaries drop late rules.** Trimming a long chat can delete instructions near the end.
+4. **Test wrappers change the rules.** Internet access, skipped approvals, and retries shift scores across labs.
+5. **Logs sit in the agent's folder.** The agent can read or alter them because they stay inside the workspace.
 
 ---
 
