@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="harness-eval-gap diamond-core Calibrated Airlock logo">
+  <defs>
+    <linearGradient id="bgField" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1220" />
+      <stop offset="100%" stop-color="#05070c" />
+    </linearGradient>
+    <linearGradient id="frontierTint" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.15" />
+      <stop offset="100%" stop-color="#0284c7" stop-opacity="0.03" />
+    </linearGradient>
+  </defs>
+
+  <rect width="256" height="256" rx="52" fill="url(#bgField)" />
+  <rect x="1" y="1" width="254" height="254" rx="51" fill="none" stroke="#38bdf8" stroke-opacity="0.14" stroke-width="1.5" />
+
+  <path d="M138 38 H188 A24 24 0 0 1 212 62 V194 A24 24 0 0 1 188 218 H138 Z" fill="url(#frontierTint)" />
+  <line x1="128" y1="26" x2="128" y2="230" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1.5" stroke-dasharray="4 6" />
+
+  <path d="M114 48 H68 A20 20 0 0 0 48 68 V188 A20 20 0 0 0 68 208 H114" fill="none" stroke="#f8fafc" stroke-width="6.5" stroke-linecap="round" />
+  <path d="M114 78 H86 A12 12 0 0 0 74 90 V166 A12 12 0 0 0 86 178 H114" fill="none" stroke="#475569" stroke-width="3.5" stroke-linecap="round" />
+
+  <path d="M142 38 H188 A24 24 0 0 1 212 62 V194 A24 24 0 0 1 188 218 H142" fill="none" stroke="#38bdf8" stroke-width="6.5" stroke-linecap="round" />
+  <path d="M142 68 H176 A14 14 0 0 1 190 82 V174 A14 14 0 0 1 176 188 H142" fill="none" stroke="#0284c7" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="16 8" />
+
+  <line x1="68" y1="128" x2="196" y2="128" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" />
+  <line x1="196" y1="112" x2="196" y2="144" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round" />
+
+  <g stroke-linecap="round">
+    <line x1="92" y1="119" x2="92" y2="137" stroke="#cbd5e1" stroke-width="2.5" />
+    <line x1="160" y1="119" x2="160" y2="137" stroke="#38bdf8" stroke-width="2.5" />
+    <line x1="179" y1="117" x2="179" y2="139" stroke="#38bdf8" stroke-width="3" />
+  </g>
+
+  <polygon points="128,100 156,128 128,156 100,128" fill="#05070c" stroke="#f8fafc" stroke-width="4.5" stroke-linejoin="round" />
+  <polygon points="128,115 141,128 128,141 115,128" fill="#38bdf8" />
+</svg>

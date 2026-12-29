@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/social-banner.svg" alt="harness-eval-gap banner" width="100%" />
+</p>
+
 # `harness-eval-gap`
 
 **How much of an AI's score comes from the model, and how much comes from the environment around it?**
