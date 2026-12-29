@@ -1,14 +1,14 @@
-# Global Landscape: Frontier Labs, National Institutes & Capability Harness Benchmarks (2025–2026)
+# Global Guide: Frontier Labs, Safety Institutes & Capability Harness Benchmarks (2025–2026)
 
-> **Purpose:** Verified, complete global directory as of **December 28, 2026** covering **(1)** frontier AI labs, **(2)** national AI safety/security institutes & independent evaluators, **(3)** cybersecurity agent benchmarks by domain, **(4)** general agentic harness-evaluation / compaction / stopping / tool-boundary / trace-provenance meta-benchmarks, **(5)** the Diagnostic Gap Map for `harness-eval-gap`, and **(6)** the **Missing, Outdated & Unverified Items** delta summary against the baseline matrix (`63525ce`).
+> **What this catalog covers:** Verified directory as of **December 28, 2026** tracking **(1)** frontier AI labs, **(2)** national AI safety/security institutes and independent evaluators, **(3)** community and academic cybersecurity benchmarks by domain, **(4)** harness-evaluation, compaction, stopping, tool-boundary, and trace-provenance meta-benchmarks, **(5)** the Gap Map for `harness-eval-gap`, and **(6)** the **Missing, Outdated & Unverified Items** delta against baseline commit `63525ce`.
 >
-> **Source-type labeling:** Every claim is tagged by primary source type:
-> - `[alphaXiv PDF]` — verified directly against full-text paper / technical report on alphaXiv (`abs/` or `pdf/...?page=N`)
-> - `[Official Web]` — verified directly via official lab/institute/leaderboard webpage or PDF card (HTTP 200 unless WAF-noted)
-> - `[GitHub API]` — verified repository existence, star count, last push date, or `archived` status
-> - `[Gov Assessment]` — verified official government pre-deployment cyber assessment page (`nist.gov`, `aisi.gov.uk`)
-> - `[Secondary / Press]` — non-primary summary (explicitly flagged, e.g., Korean NARS Dec 2026 report coverage)
-> - `[Unverified]` — baseline claim that could not be confirmed from primary sources (retained only as flagged discrepancy)
+> **How each claim is sourced:**
+> - `[alphaXiv PDF]` — checked directly against the full-text paper or technical report on alphaXiv (`abs/` or `pdf/...?page=N`)
+> - `[Official Web]` — checked directly on the official lab, institute, or leaderboard page or PDF card (HTTP 200 unless WAF-noted)
+> - `[GitHub API]` — checked repo existence, star count, last push date, or `archived` status
+> - `[Gov Assessment]` — checked official government pre-deployment cyber assessment page (`nist.gov`, `aisi.gov.uk`)
+> - `[Secondary / Press]` — non-primary summary, flagged clearly (e.g., Korean NARS Dec 2026 report coverage)
+> - `[Unverified]` — baseline claim we could not confirm from primary sources, kept only as a flagged discrepancy
 
 ---
 
@@ -176,7 +176,7 @@
 
 ## Table B2 — General Agentic Harness-Evaluation, Compaction, Stopping, Tool-Boundary & Trace-Provenance Benchmarks (2025–2026)
 
-*Closest methodological blueprints for `harness-eval-gap`—none provides a controlled one-knob offensive cyber conditional-spread matrix:*
+*Closest methodological blueprints for `harness-eval-gap`. None provides a controlled one-knob offensive cyber conditional-spread matrix:*
 
 | Benchmark / Framework | Date / Org | Source / Repo | Focus & Verified Key Findings |
 | :--- | :--- | :--- | :--- |

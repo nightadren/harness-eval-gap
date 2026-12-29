@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+title: "harness-eval-gap: One-Knob Cybersecurity Harness-Ablation Suite & Primary-Source Catalog"
+message: "If you use this toolkit or catalog in your research, please cite it using the metadata below."
+type: software
+authors:
+  - family-names: "Juarez Lopez"
+    given-names: "Adrian"
+version: 0.4.0
+date-released: "2026-12-29"
+license: MIT
+keywords:
+  - ai-safety
+  - ai-evaluation
+  - agent-harness
+  - cybersecurity-benchmarks
+  - atif
+  - inspect-ai

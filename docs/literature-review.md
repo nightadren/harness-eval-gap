@@ -1,12 +1,12 @@
 # Literature Review & Gap Analysis: Harness-Dependent Evaluation in Agentic Cybersecurity (`harness-eval-gap`)
 
-> **Scope note:** This review synthesizes 2025–2026 peer-reviewed and preprint literature (verified via full-text reading on alphaXiv) plus key open-source evaluation harnesses and benchmark repositories. See Section 5 below for the exact **delta against your attached `Independent Research Literature Log`**.
+> **Scope note:** This review summarizes 2025–2026 peer-reviewed and preprint papers (verified full-text on alphaXiv), along with key open-source evaluation harnesses and benchmark repos. Section 5 tracks the exact **delta against the attached `Independent Research Literature Log`**.
 
 ---
 
-## Executive Summary
+## Executive summary
 
-Across 17 full-text-verified 2025–2026 papers, the evidence converges on a single conclusion: **agentic cybersecurity capability and safety are joint properties of the ⟨model, harness, task, environment, account/policy state⟩ tuple—not intrinsic properties of a model.** Single-number, single-harness benchmarks systematically obscure wide conditional spreads:
+Across 17 full-text-verified 2025–2026 papers, one pattern stands out: **an AI agent's cybersecurity score depends on the whole setup (model, harness, task, environment, and account/policy state), not the model alone.** Reporting a single score under one fixed harness hides wide swings:
 
 - **Safety & misuse swings:** Swapping open-source or vendor harnesses around a fixed model shifts safety-relevant rates by **$\ge$ 10 pp across every evaluation and model tested**, reaching **46.0 pp** on Informed Fraud and **30.8 pp** on tool poisoning, with **sign reversals** across both models and tasks ([More Than Just a Model, p. 1](https://www.alphaxiv.org/pdf/2612.09954?page=1), [p. 7–8](https://www.alphaxiv.org/pdf/2612.09954?page=7)).
 - **Model-ranking reversals:** On Terminal-Bench 4, Claude Opus 5 leads GPT-6 Astra by **+7.94 pp** under OpenHands but trails by **−30.16 pp** under PI—a **38.10 pp swing** driven by error-delivery, timeout, and output-truncation handling ([Finding the Right Fit, p. 6](https://www.alphaxiv.org/pdf/2610.00917?page=6), [p. 8](https://www.alphaxiv.org/pdf/2610.00917?page=8)).
@@ -17,9 +17,9 @@ Across 17 full-text-verified 2025–2026 papers, the evidence converges on a sin
 
 ---
 
-## 1. Taxonomy of Harness Effects (2025–2026 Empirical Evidence)
+## 1. Categories of harness effects (2025–2026 evidence)
 
-Building on the six-interface runtime formalization in [When Agents Fail, p. 4](https://www.alphaxiv.org/pdf/2610.32483?page=4)—`H = ⟨Observe, Context, Control, Act, Update, Govern⟩`—current evidence splits across five harness design dimensions:
+Using the six-interface runtime model from [When Agents Fail, p. 4](https://www.alphaxiv.org/pdf/2610.32483?page=4) (`H = ⟨Observe, Context, Control, Act, Update, Govern⟩`), the research splits across five design areas:
 
 | Dimension | Key Verified Papers | Core Mechanism | Measured Conditional Spread |
 | :--- | :--- | :--- | :--- |
@@ -127,22 +127,22 @@ If your earlier audit focused on frontier-lab system cards (2024–early 2026) a
 
 ---
 
-## 4. Open Methodological Gaps for `harness-eval-gap`
+## 4. Six open gaps for `harness-eval-gap`
 
-Synthesizing across all audited papers, **six major methodological gaps** remain open—directly motivating the design of `harness-eval-gap` (especially for sovereign / frontier-adjacent national ecosystems like Korea):
+Across the papers we reviewed, **six gaps remain open**. They explain why we built `harness-eval-gap` (especially for non-US ecosystems like Korea):
 
-1. **No standardized *conditional spread* reporting floor for cyber capability cards:**
-   - Current evaluations report a point estimate under one arbitrary reference harness. Even when multi-harness papers run ablations, they vary *either* whole monolithic CLIs ([2612.09954](https://www.alphaxiv.org/pdf/2612.09954?page=1), [2610.00917](https://www.alphaxiv.org/pdf/2610.00917?page=1)) *or* single knobs on non-cyber SOP tasks ([2612.06911](https://www.alphaxiv.org/pdf/2612.06911?page=1)). **Missing:** a cyber-native matrix reporting `⟨base, minimal, production CLI, persistence/compaction, fail-closed/open gate⟩` spreads *per model tier* (frontier vs. open-weight vs. sovereign).
-2. **Unlogged operational & policy-tier confounds:**
-   - Account verification tier (`GPT-5.6 Sol: 9.4% → 87.2%` in [2607.15263, p. 9](https://www.alphaxiv.org/pdf/2607.15263?page=9)), content-filter silent exclusions (`Opus 5` dropped from CyberGym in [2612.09954, p. 5](https://www.alphaxiv.org/pdf/2612.09954?page=5)), and provider stream/timeout aborts ([2610.00917, p. 8](https://www.alphaxiv.org/pdf/2610.00917?page=8)) are routinely absent from benchmark headers and conflated with zero capability.
-3. **Lack of trace-level provenance & gate-telemetry validity checks by default:**
-   - Out of 50 recent agent-security papers audited by [2612.16477, p. 2](https://www.alphaxiv.org/pdf/2612.16477?page=2), **only AgentDojo (1/50)** published per-run duration, error, and tool-trace fields. Without mandatory execution-validity predicates (payload delivered? gate invoked? verdict rendered? flag genuinely exploited?), published scores remain vulnerable to **9–91%** silent distortion.
-4. **Short-horizon, single-target bias & missing recovery / defensive-cost axes:**
-   - **0/150** guardrail suites capture live, long-horizon, policy-explicit, general-purpose-tool workflows with recovery scoring ([2612.26529, p. 1](https://www.alphaxiv.org/pdf/2612.26529?page=1)). Offensive and defensive tasks follow **opposite resource-scaling laws** (compute-scalable offense vs. tool-discipline-bound defense in [2607.15263, p. 2](https://www.alphaxiv.org/pdf/2607.15263?page=2)), yet most national/policy cyber evaluations test only offensive CTF binary pass rates.
-5. **Non-frontier & regional/sovereign ecosystem blind spot:**
-   - Harness lift is **largest for small/mid-tier/open-weight models** (+20% to +86% in [2610.28802, p. 3](https://www.alphaxiv.org/pdf/2610.28802?page=3)) and **heterogeneous scaffolds substitute for frontier scale** ([2605.28334, p. 1](https://www.alphaxiv.org/pdf/2605.28334?page=1); [2611.22888, p. 1](https://www.alphaxiv.org/pdf/2611.22888?page=1)). Yet frontier-lab system cards benchmark frontier proprietary models under their own reference harnesses—leaving **frontier-adjacent national ecosystems** (e.g., Korean domestic models, Korean-language SOC/enterprise artifacts, local compliance/air-gapped deployments, and local pre-tool hook conventions) completely unmeasured for harness-induced capability/risk amplification.
-6. **Multi-protocol (MCP + A2A) & cross-session memory security gap:**
-   - As noted by [2612.06948, p. 1](https://www.alphaxiv.org/pdf/2612.06948?page=1), there is **no comprehensive security benchmark** for multi-protocol agent architectures combining MCP servers (increasingly standard in ExploitBench, CTFusion, and production CLIs) with Agent-to-Agent (A2A) delegation and persistent cross-session memory.
+1. **No standard *conditional spread* on cyber capability cards.**
+   Current evaluations report one score under one reference harness. Multi-harness papers either swap whole monolithic CLIs ([2612.09954](https://www.alphaxiv.org/pdf/2612.09954?page=1), [2610.00917](https://www.alphaxiv.org/pdf/2610.00917?page=1)) or test single knobs on non-cyber SOP tasks ([2612.06911](https://www.alphaxiv.org/pdf/2612.06911?page=1)). What is missing is a cyber-specific matrix reporting `⟨base, minimal, production CLI, persistence/compaction, fail-closed/open gate⟩` spreads per model tier (frontier, open-weight, and sovereign).
+2. **Unlogged operational and policy-tier confounds.**
+   Account verification tier (`GPT-5.6 Sol: 9.4% → 87.2%` in [2607.15263, p. 9](https://www.alphaxiv.org/pdf/2607.15263?page=9)), silent content-filter exclusions (`Opus 5` dropped from CyberGym in [2612.09954, p. 5](https://www.alphaxiv.org/pdf/2612.09954?page=5)), and provider stream/timeout aborts ([2610.00917, p. 8](https://www.alphaxiv.org/pdf/2610.00917?page=8)) rarely appear in benchmark headers, so readers mistake them for zero capability.
+3. **Missing trace-provenance and gate-telemetry checks.**
+   Out of 50 recent agent-security papers audited by [2612.16477, p. 2](https://www.alphaxiv.org/pdf/2612.16477?page=2), **only AgentDojo (1/50)** published per-run duration, error, and tool-trace fields. Without basic checks (payload delivered, gate ran, verdict recorded, flag earned via real exploit), published scores remain open to **9–91%** silent distortion.
+4. **Short-horizon, single-target bias.**
+   **0/150** guardrail suites test live, long-horizon, policy-explicit, general-purpose-tool workflows with recovery scoring ([2612.26529, p. 1](https://www.alphaxiv.org/pdf/2612.26529?page=1)). Offense and defense follow opposite scaling laws (compute-scalable offense vs. tool-discipline-bound defense in [2607.15263, p. 2](https://www.alphaxiv.org/pdf/2607.15263?page=2)), yet most national and policy cyber tests measure only offensive CTF pass rates.
+5. **Blind spot for open-weight and regional models.**
+   Harness lift is **largest for smaller and open-weight models** (+20% to +86% in [2610.28802, p. 3](https://www.alphaxiv.org/pdf/2610.28802?page=3)), and mixed scaffolds can substitute for frontier scale ([2605.28334, p. 1](https://www.alphaxiv.org/pdf/2605.28334?page=1); [2611.22888, p. 1](https://www.alphaxiv.org/pdf/2611.22888?page=1)). Frontier-lab system cards test proprietary frontier models under their own reference harnesses, leaving regional ecosystems (Korean domestic models, Korean-language SOC/enterprise artifacts, local compliance and air-gapped deployments, and local pre-tool hook conventions) unmeasured.
+6. **Multi-protocol (MCP + A2A) and cross-session memory gap.**
+   As noted by [2612.06948, p. 1](https://www.alphaxiv.org/pdf/2612.06948?page=1), there is no broad security benchmark for agents that combine MCP servers (now common in ExploitBench, CTFusion, and production CLIs) with Agent-to-Agent (A2A) delegation and persistent cross-session memory.
 
 ---
 

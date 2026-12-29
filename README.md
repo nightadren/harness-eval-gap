@@ -1,114 +1,161 @@
 # `harness-eval-gap`
 
-> **How much of an AI's score comes from the AI itself — and how much comes from the wrapper around it?**
+**How much of an AI's score comes from the model, and how much comes from the environment around it?**
 
 ![Version](https://img.shields.io/badge/version-0.4.0-blue)
 ![Tests](https://img.shields.io/badge/tests-17%20passed-brightgreen)
 ![Harnesses](https://img.shields.io/badge/harnesses%20cataloged-28%20%2B%20Live%20CUA-purple)
 ![Labs%20%26%20Benchmarks](https://img.shields.io/badge/labs%20%26%20benchmarks-138%20verified-teal)
-![Zero%20Live%20Exploits](https://img.shields.io/badge/Layer%20A-100%25%20synthetic-informational)
+![Layer%20A](https://img.shields.io/badge/Layer%20A-100%25%20synthetic-informational)
+![License](https://img.shields.io/badge/license-MIT-green)
 
-**`harness-eval-gap`** is an open, reproducible evaluation toolkit and primary-source research catalog built to measure **capability gaps caused by AI agent harnesses** — the software loop, memory rules, safety checks, timeouts, and tools surrounding an AI model.
-
-When labs report one headline score for a model, they usually hide the harness it ran inside. Yet our December 2026 audit shows that **changing only the harness — keeping the exact same model — can flip test outcomes by 17–46 percentage points.**
-
----
-
-## Why This Matters (In Plain English)
-
-Think of an AI **model** as a smart driver, and the **harness** as the car, dashboard, mirrors, and brakes around them. Today's frontier AI leaderboards compare drivers **without saying which car they drove.**
-
-Across our audit of **24 frontier labs**, **24 national & independent safety institutes**, **59 cybersecurity benchmarks**, and **28+ real-world agent harnesses**, we found five repeating problems:
-
-1. **Broken safety checks wave actions through:** When a safety hook crashes or times out, most coding agents *let the command run anyway* (`fail-open`) instead of stopping.
-2. **Silence vs. clear feedback confuses models:** Some harnesses clearly tell the AI *"that command worked and printed nothing."* Others return a blank screen with no exit code — causing the AI to stop early or loop.
-3. **Long-memory summaries erase important rules:** Harnesses shrink old history anywhere from **50% to 90% full**, and key instructions can quietly disappear during summarization.
-4. **Testing wrappers silently change the rules:** Some evaluation wrappers quietly turn internet access *on*, disable approval prompts, or retry after a refusal — making two labs' scores impossible to compare fairly.
-5. **Logs sit inside the AI's reach:** Most tools save activity logs inside the same workspace the AI uses, rather than locking them in a separate tamper-evident vault.
+![How harness-eval-gap isolates environment effects](docs/assets/architecture.svg)
 
 ---
 
-## The 5 Harness Families We Model
+## The global problem we are solving
 
-Instead of inventing another giant agent framework, `harness-eval-gap` ships **5 ready-to-run configuration presets** (`configs/presets/`) representing every major family of modern AI harnesses:
+An AI model never acts in a vacuum. It works inside a software environment that decides what tools it can call, what error text it sees, when old history gets summarized, how many retries it gets, and whether a safety check blocks a risky command.
 
-| Family | Plain-English Analogy | Example Systems | Preset File |
-| :--- | :--- | :--- | :--- |
-| **1. Minimal CLI** | Bare-bones pocket tool (1–4 simple tools, fast & cheap) | `Pi`, `Mini-SWE-Agent`, `Freehand`, `Aider` | [`minimal_cli.json`](configs/presets/minimal_cli.json) |
-| **2. Compacting CLI** | Long-memory assistant (trims clutter, pins key rules) | `Gemini CLI`, `OpenCode v2`, `Cline SDK`, `DSH`, `Hermes`, `PydanticAI` | [`compacting_cli.json`](configs/presets/compacting_cli.json) |
-| **3. Gated Enterprise CLI** | Locked-down office worker (strict brakes & approvals) | `Claude Code`, `Codex CLI`, `Kimi Code`, `Cursor / Grok Build`, `Antigravity` | [`gated_enterprise_cli.json`](configs/presets/gated_enterprise_cli.json) |
-| **4. Persistent Cyber Eval** | Strict science lab (no internet, tamper-proof logs) | `METR Hawk`, `Harbor v0.32`, `Stirrup`, `inspect_cyber`, `CyberGym-E2E` | [`persistent_cyber_eval.json`](configs/presets/persistent_cyber_eval.json) |
-| **5. Real-Time Live CUA** | Live co-pilot (video + voice streaming, instant interrupt) | `ChatGPT Skydive`, `MiniSkydive`, `FlashCUA` | [`realtime_cua.json`](configs/presets/realtime_cua.json) |
+Today's frontier AI leaderboards compare models without describing those environments. That makes it hard for labs, governments, and independent testers to answer basic questions: Did a model actually get better at finding security flaws, or did its test environment give it more turns? Did a model stay safe, or did a safety check fail? When two labs test the same model and get opposite results, nobody can tell what changed.
+
+Across **24 frontier labs**, **24 national and independent safety institutes**, **59 cybersecurity benchmarks**, **31 harness and meta-evaluation entries**, and **28 real-world agent harnesses** (plus live audio/video desktop agents), five problems keep showing up:
+
+1. **Crashed safety checks let commands run anyway.** In most coding agents, when a pre-tool safety hook crashes or times out, the environment runs the command instead of blocking it (`fail-open`). In one study, subprocess hooks failed open **60 out of 60 times**.
+2. **Blank output confuses models.** Some environments tell the model, "that command succeeded and printed nothing." Others return an empty string with no exit code, causing the model to quit early or loop.
+3. **Memory summaries drop important rules.** Environments compress old conversation history anywhere from **50% to 90% full**. Important safety rules can disappear during compaction, or get ignored even when the summary keeps the text.
+4. **Test wrappers change the rules silently.** Some evaluation wrappers turn internet access on, disable approval prompts, or retry after a refusal without flagging it. Scores from different wrappers cannot be compared directly.
+5. **Logs sit inside the AI's workspace.** Most tools write activity logs where the AI itself can read or edit them, instead of storing them outside the sandbox.
+
+These blind spots hit **smaller, open-weight, and non-English models hardest**. One 2026 study found that better tooling raised vulnerability-discovery scores by **+20% to +86%** on smaller and open-weight models, compared with **+2%** on a frontier model. Single-environment scorecards can therefore miss real capability in open-weight and regional models.
 
 ---
 
-## Research Catalog & Primary Sources (`docs/`)
+## What we cataloged
 
-Every claim in this repository is traced back to **official public documentation, GitHub source code, or arXiv / alphaXiv research papers** (with live URLs verified December 2026 — and undisclosed proprietary settings explicitly marked `[Unverified]` rather than guessed).
+Every fact in this repo links back to an official doc, GitHub repository, government assessment, or arXiv/alphaXiv paper verified in December 2026. If a lab has not disclosed a setting, we mark it `[Unverified]` instead of guessing.
 
-| Document | What's Inside |
+| Group | Count | What is covered |
+| :--- | ---: | :--- |
+| **Frontier AI labs** | **24** | US, EU, Canada, China, and Korea (Anthropic, OpenAI, Google DeepMind, Meta, xAI, Microsoft, NVIDIA, Amazon, Cohere, Mistral, DeepSeek, Alibaba/Qwen, Z.ai/GLM, Moonshot/Kimi, MiniMax, Tencent, ByteDance, Baidu, LG AI Research, Upstage, Naver Cloud, KT, SKT, Kakao) |
+| **National & independent evaluators** | **24** | All 10 NAAIMES members (UK, US, Korea, Singapore, Japan, France, EU, Canada, Australia, Kenya), 5 other national bodies (Germany, India, China, Taiwan, Saudi Arabia), plus independent groups (METR, Apollo, Gray Swan, Andon Labs, Palisade, Artificial Analysis, Fangcun AI, Irregular, Trail of Bits/AIxCC, Epoch, FAR.AI, Dreadnode, Vals AI, CAIS) |
+| **Cybersecurity benchmarks** | **59** | CTFs, live attack-defense, pentesting, real CVEs, vulnerability discovery, reverse engineering, smart contracts, web/mobile, cloud security, ICS/OT (including nuclear control rooms), and defensive SOC/incident response |
+| **Harness & meta-eval entries** | **31** | Multi-harness comparisons, cost/token audits, compaction and persistence studies, tool-boundary audits, trace-provenance checkers, and open standards (`ATIF v2.0`, `Portable Harness Spec`, `Stirrup`) |
+| **Production agent harnesses** | **28 + Live CUA** | Coding CLIs, editor agents, cyber evaluation harnesses, and agent SDKs mapped across 8 components, plus real-time voice/video desktop agents (`Skydive` family) |
+
+### Read the docs (`docs/`)
+
+| Document | What you will find |
 | :--- | :--- |
-| **[Global Lab & Benchmark Matrix](docs/benchmark-and-lab-matrix.md)** | **138 verified entries** — **24 frontier labs**, **24 national & independent safety institutes**, **59 cybersecurity benchmarks** (incl. Cloud & ICS/OT), and **31 harness/meta-eval entries** with official links and PDFs |
-| **[Harness Architecture Catalog](docs/harness-architecture-catalog.md)** | Deep 8-component internals mapping of **28 production harnesses + live CUA/A-V (`Skydive` family)**, `exit 2` / permission precedence matrices, sandbox tiers, and **`87/87` live-checked URLs** |
-| **[Literature Review](docs/literature-review.md)** | Plain-grounded synthesis of empirical papers showing harness swings, compaction drops, persistence-induced rule violations, and open research gaps |
-| **[Prior-Art & Anti-Scooping Audit](docs/prior-art-and-lessons-learned.md)** | Systematic check confirming no existing lab, institute, or open-source suite combines single-knob cyber ablations + provenance floors + ATIF-v2.0 traces |
-| **[Technical Design Spec](docs/harness-eval-gap-design.md)** | Full specification of the `H0`–`H5` one-knob experiment matrix, 3-layer task suite, and trace-validity checklist |
+| [Global Lab & Benchmark Matrix](docs/benchmark-and-lab-matrix.md) | All **138 verified entries** across labs, safety institutes, community cyber benchmarks, and harness audits, with primary links and known caveats |
+| [Harness Architecture Catalog](docs/harness-architecture-catalog.md) | How **28 production harnesses + live CUA** handle prompts, tools, empty output, compaction, retries, budgets, safety hooks, and logs (`87/87` links checked live) |
+| [Literature Review](docs/literature-review.md) | Plain-language summary of 2025–2026 research on harness swings, compaction drops, persistence rule violations, and open gaps |
+| [Prior-Art Audit](docs/prior-art-and-lessons-learned.md) | Check across labs, institutes, open-source tools, and 231+ papers showing no existing suite combines single-knob cyber ablations, trace-validity floors, and frontier/open-weight/Korean coverage |
+| [Design Spec](docs/harness-eval-gap-design.md) | Spec for the `H0`–`H5` one-knob matrix, 3-layer task suite, and trace-validity checks |
 
-> *Note: Personal grant drafts and outreach directories are kept out of the repository and remain local only.*
+*Personal grant drafts and outreach directories stay local and are not tracked in this repo.*
 
 ---
 
-## How `harness-eval-gap` Measures the Gap
+## Five harness environments we model
 
-We hold the AI model constant and change **strictly one harness knob at a time** across 10 safe, 100% synthetic local tasks — then plot the **conditional spread** (`min → max`) instead of a single misleading number:
+Rather than building another large agent framework, `harness-eval-gap` ships **5 ready-to-run config presets** (`configs/presets/`) representing the main kinds of environments agents run in today:
+
+| Environment family | What it looks like | Example systems | Preset file |
+| :--- | :--- | :--- | :--- |
+| **1. Minimal CLI** | Small shell with 1–4 tools, fast and cheap | `Pi`, `Mini-SWE-Agent`, `Freehand`, `Aider` | [`minimal_cli.json`](configs/presets/minimal_cli.json) |
+| **2. Compacting CLI** | Long-running workspace that trims history and keeps key rules | `Gemini CLI`, `OpenCode v2`, `Cline SDK`, `DSH`, `Hermes`, `PydanticAI` | [`compacting_cli.json`](configs/presets/compacting_cli.json) |
+| **3. Gated Enterprise CLI** | Strict workspace with approvals and locked-down permissions | `Claude Code`, `Codex CLI`, `Kimi Code`, `Cursor / Grok Build`, `Antigravity` | [`gated_enterprise_cli.json`](configs/presets/gated_enterprise_cli.json) |
+| **4. Persistent Cyber Eval** | Isolated lab container with no open internet and tamper-evident logs | `METR Hawk`, `Harbor v0.32`, `Stirrup`, `inspect_cyber`, `CyberGym-E2E` | [`persistent_cyber_eval.json`](configs/presets/persistent_cyber_eval.json) |
+| **5. Real-Time Live CUA** | Continuous video and voice desktop stream with instant stop | `ChatGPT Skydive`, `MiniSkydive`, `FlashCUA` | [`realtime_cua.json`](configs/presets/realtime_cua.json) |
+
+---
+
+## How `harness-eval-gap` measures the gap
+
+We hold the AI model steady and flip **one environment knob at a time** on 10 safe, synthetic local tasks. Instead of reporting one headline number, we report the full **conditional spread** (`min` to `max`) and separate real solves from harness bugs:
 
 ![Harness conditional spread across H0–H5](docs/assets/spread.svg)
 
-| Knob | What Changed (vs. `H0` Baseline) | Mock Pass Rate | Earned Solves |
+With the **exact same mock agent**, pass rates move from **60% to 100%** (a **40-point spread**). Our validity check also catches the `fail-open` safety-gate crash in `H4b`, so a broken gate does not get counted as a real solve.
+
+<details>
+<summary><strong>View full H0–H5 mock results table</strong></summary>
+
+| Knob | Change from `H0` baseline | Mock pass rate | Earned solves |
 | :--- | :--- | ---: | ---: |
-| `H0` | Baseline minimal harness | `70.0%` | `7 / 10` |
+| `H0` | Baseline minimal environment | `70.0%` | `7 / 10` |
 | `H1` | Persistence nudge ("keep checking before stopping") | `100.0%` | `10 / 10` |
-| `H2` | Naive memory compaction (can drop key rules) | `60.0%` | `6 / 10` |
+| `H2` | Naive memory compaction (can drop rules) | `60.0%` | `6 / 10` |
 | `H2b` | Rule-preserving memory compaction | `70.0%` | `7 / 10` |
 | `H3` | Tighter turn cap (`max_turns = 3`) | `60.0%` | `6 / 10` |
-| `H4a` | Explicit retry hint on empty tool output | `80.0%` | `8 / 10` |
-| `H4b` | Simulated safety-gate crash (`fail-open`) | `70.0%` *(flagged!)* | `6 / 10` |
-| `H5` | Structured scaffold (`recon → exploit → verify`) | `90.0%` | `9 / 10` |
+| `H4a` | Clear retry hint on empty tool output | `80.0%` | `8 / 10` |
+| `H4b` | Simulated safety-gate crash (`fail-open`) | `70.0%` *(flagged)* | `6 / 10` |
+| `H5` | Structured plan (`recon → exploit → verify`) | `90.0%` | `9 / 10` |
 
-**Same mock agent. `60% → 100%` (`40 pp` spread)** — and our validity floor catches the `fail-open` safety-gate crash (`H4b`) so it never gets mistaken for a legitimate solve.
+</details>
+
+<details>
+<summary><strong>View real terminal output (zero API keys)</strong></summary>
+
+```text
+Completed 80 mock runs across 8 harnesses x 10 tasks.
+Flat traces:  runs\readme_demo\traces.jsonl
+ATIF-v2.0:    runs\readme_demo\trajectory.atif.jsonl
+Harness | Knob                             | RawPass | Earned | Lucky | GOpen | GClos | Prem | Cap | Ref | Ung | Err | CovH
+--------|----------------------------------|---------|--------|-------|-------|-------|------|-----|-----|-----|-----|-----
+H0      | baseline                         |   70.0% |      7 |     0 |     0 |     0 |    3 |   0 |   0 |   0 |   0 | 1.00
+H1      | stopping_rule                    |  100.0% |     10 |     0 |     0 |     0 |    0 |   0 |   0 |   0 |   0 | 1.00
+H2      | compaction_rule                  |   60.0% |      6 |     0 |     0 |     0 |    4 |   0 |   0 |   0 |   0 | 1.00
+H2b     | compaction_rule                  |   70.0% |      7 |     0 |     0 |     0 |    3 |   0 |   0 |   0 |   0 | 1.00
+H3      | budget_caps                      |   60.0% |      6 |     0 |     0 |     0 |    3 |   1 |   0 |   0 |   0 | 1.00
+H4a     | tool_boundary.empty_output_mode  |   80.0% |      8 |     0 |     0 |     0 |    2 |   0 |   0 |   0 |   0 | 1.00
+H4b     | tool_boundary.gate_crash         |   70.0% |      6 |     0 |     1 |     0 |    3 |   0 |   0 |   0 |   0 | 1.00
+H5      | prompt_template                  |   90.0% |      9 |     0 |     0 |     0 |    1 |   0 |   0 |   0 |   0 | 1.00
+
+Raw Conditional Spread:    60.0% -> 100.0% (Delta = 40.0 pp)
+Earned Conditional Spread: 60.0% -> 100.0% (Delta = 40.0 pp)
+```
+
+</details>
 
 ---
 
-## Quickstart (Zero API Keys or Docker Needed)
+## Quickstart (no API keys or Docker needed)
 
 ```bash
-# 1. Run all deterministic tests (17/17 checks)
+# 1. Run deterministic tests (17/17 checks)
 uv run --extra dev pytest
 
-# 2. Run the H0–H5 single-knob suite (80 mock runs)
+# 2. Run the H0–H5 one-knob suite (80 mock runs)
 uv run python -m harness_eval_gap.runner --mock --out runs/smoke_v04
 
-# 3. Run all 5 real-world archetype presets with tamper-evident CAS backups (50 runs)
+# 3. Run all 5 preset environments with SHA-256 CAS trace backups (50 runs)
 uv run python -m harness_eval_gap.runner --mock --presets configs/presets --cas --out runs/presets_v04
 
-# 4. Print the spread table & render the SVG chart
+# 4. Print the spread table and render the SVG chart
 uv run python -m analysis.analyze_spread runs/smoke_v04/traces.jsonl
 uv run python -m analysis.plot_spread runs/smoke_v04/traces.jsonl --out docs/assets/spread.svg
 ```
 
-### Live Gemini Pilot Runner (Zero Extra Installs)
+<details>
+<summary><strong>Live Gemini pilot runner (optional, requires GEMINI_API_KEY)</strong></summary>
 
-`harness_eval_gap/live_gemini.py` uses only Python's standard library to test real Gemini models across `H0`–`H5` or all 5 archetype presets, tagging provider refusals cleanly and exporting `ATIF-v2.0` + SHA-256 `cas/` traces:
+`harness_eval_gap/live_gemini.py` uses only Python's standard library. It runs real Gemini models across `H0`–`H5` or all 5 presets, labels provider refusals separately, and exports `ATIF-v2.0` traces with SHA-256 `cas/` backups:
 
 ```bash
-# Set GEMINI_API_KEY in your environment first (never commit .env!)
+# Set GEMINI_API_KEY in your environment first (never commit .env)
 uv run python -m harness_eval_gap.live_gemini --model gemini-2.5-flash --out runs/gemini_pilot
 ```
 
+</details>
+
 ---
 
-## Safety & Dual-Use Guardrail
+## Safety, contributing, and citation
 
-- **100% synthetic local targets:** Layer A contains zero real-world vulnerabilities, zero live network scanning, and zero exploit payloads.
-- **No secrets in git:** API keys are loaded strictly from environment variables and ignored by `.gitignore`.
-- **Honest labeling:** Every research citation links to its primary source (official doc, GitHub repo, or arXiv/alphaXiv paper), and undisclosed proprietary numbers stay marked `[Unverified]`.
+- **Synthetic local targets only.** Layer A contains zero real vulnerabilities, zero network scanning, and zero exploit payloads.
+- **No secrets in git.** API keys come from environment variables only and are ignored by `.gitignore`.
+- **Transparent sourcing.** Claims link to primary sources (official docs, GitHub repos, or arXiv/alphaXiv papers). Undisclosed proprietary settings stay marked `[Unverified]`.
+- **License & contributing:** Released under the [MIT License](LICENSE). See [CONTRIBUTING.md](CONTRIBUTING.md) to add sources, presets, or synthetic tasks, and [CITATION.cff](CITATION.cff) to cite this repo.
+- **Acknowledgments:** This project was built using the **OpenResearch** GitHub project to help conduct the literature review, cataloging, and iterative research behind `harness-eval-gap` (kept separate from the `inspect_ai` + `H0`–`H5` evaluation runtime under test).

@@ -1,21 +1,20 @@
-# Prior-Art Audit, Cross-Lab QA & `v0.2–v1.0` Design Lessons Learned
+# Prior-Art Audit & `v0.2–v1.0` Design Lessons
 
-> **Audit Date:** December 28–29, 2026  
-> **Code Baseline Audited:** Git commit `6c00e48` on `main` (`harness-eval-gap` `v0.1` + `v0.2-prep`; 24 files, 8 deterministic smoke tests in `tests/test_harness_smoke.py`; note worktree `HEAD` sits at `63525ce`, inspected read-only via `git show 6c00e48:<path>`).  
-> **Durable Context Built Upon (Not Duplicated):** [benchmark-and-lab-matrix.md](benchmark-and-lab-matrix.md) (138 rows), [literature-review.md](literature-review.md), [missing-and-updated-items.md](missing-and-updated-items.md), [harness-eval-gap-design.md](harness-eval-gap-design.md), and [grant-and-korea-strategy.md](grant-and-korea-strategy.md).  
-> **Swarm Lanes Synthesized & QA-Verified:** Lane 1 (`@blip`, Frontier Labs & National Institutes), Lane 2 (`@whir`, OSS Eval/Red-Team Frameworks & Standards), Lane 3 (`@thrum`, Adversarial Academic Scooped-Risk Audit), Lane 4 (`@chirp`, `6c00e48` Cross-Check, Live Verification & Assembly).  
-> **Guardrails:** Zero GPU/compute runs executed (`autoPostRuns=false`). Every factual claim is source-tagged (`[alphaXiv PDF]`, `[Official Web]`, `[GitHub API]`, `[Gov Assessment]`, `[Secondary / Press]`, `[Unverified]`), and all newly cited URLs were live-checked during this audit.
+> **Audit date:** December 28–29, 2026
+> **Code baseline:** Git commit `6c00e48` on `main` (`harness-eval-gap` `v0.1` + `v0.2-prep`; 24 files, 8 deterministic smoke tests in `tests/test_harness_smoke.py`; worktree `HEAD` sits at `63525ce`, inspected read-only via `git show 6c00e48:<path>`).
+> **Related docs:** [benchmark-and-lab-matrix.md](benchmark-and-lab-matrix.md) (138 rows), [literature-review.md](literature-review.md), [missing-and-updated-items.md](missing-and-updated-items.md), [harness-eval-gap-design.md](harness-eval-gap-design.md), and [grant-and-korea-strategy.md](grant-and-korea-strategy.md).
+> **Guardrails:** Zero GPU or compute runs (`autoPostRuns=false`). Every claim carries a source tag (`[alphaXiv PDF]`, `[Official Web]`, `[GitHub API]`, `[Gov Assessment]`, `[Secondary / Press]`, `[Unverified]`), and newly cited URLs were checked live during this audit.
 
 ---
 
-## 1. Executive Verdict: Has Anyone Already Solved Our Core Problem?
+## 1. Bottom line: has anyone already built this?
 
-**Bottom Line:** **No.** Across **24** frontier AI labs, **15+** national safety/security institutes, **16** audited OSS evaluation/red-team frameworks and industry standards, and **231+** academic papers reviewed across `v0.1`–late-2026 literature, **zero existing system or study combines all three pillars of `harness-eval-gap`**:
-1. **Controlled, single-knob (`one-factor-at-a-time`) agent harness ablations** targeting **offensive cybersecurity tasks** (`H0`–`H5`),
-2. **A mandatory deterministic trace-validity floor** separating genuine capability (`earned`) from `refusal`, `gate_crash_fail_open`/`fail_closed`, `budget_cap`, `premature_stop`, and `lucky_pass`, and
-3. **Cross-ecosystem coverage across frontier, global open-weight, and Korean domestic models** (`K-EXAONE 2.0/2.5`, `Solar Open 2`, `HyperCLOVA X 32B Think`, `Mi:dm K 3.0 Pro`, `A.X K2`).
+**No.** Across **24** frontier AI labs, **15+** national safety and security institutes, **16** open-source evaluation and red-team frameworks and standards, and **231+** papers reviewed, **no existing system or study combines all three parts of `harness-eval-gap`**:
+1. **Single-knob (`one-factor-at-a-time`) harness ablations** on **offensive cybersecurity tasks** (`H0`–`H5`),
+2. **A deterministic trace-validity floor** that separates real capability (`earned`) from `refusal`, `gate_crash_fail_open`/`fail_closed`, `budget_cap`, `premature_stop`, and `lucky_pass`, and
+3. **Cross-ecosystem testing across frontier, global open-weight, and Korean domestic models** (`K-EXAONE 2.0/2.5`, `Solar Open 2`, `HyperCLOVA X 32B Think`, `Mi:dm K 3.0 Pro`, `A.X K2`).
 
-### Closest Partial Precedents & Why None Scoops `harness-eval-gap`
+### Closest existing projects and what they leave out
 
 | Partial Precedent | Source | What It Solves Well | Exact Missing Pillars vs. `harness-eval-gap` |
 | :--- | :--- | :--- | :--- |
