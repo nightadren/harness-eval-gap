@@ -49,6 +49,10 @@ Each run writes an `ATIF-v2.0` log and a SHA-256 checksum inside a separate `cas
 
 Across 24 frontier labs, 24 safety institutes, 59 community cybersecurity benchmarks, and 28+ real-world agent harnesses, five problems kept showing up:
 
+<p align="center">
+  <img src="docs/assets/architecture.svg" alt="Anatomy of an agent harness showing the five recurring failure modes around a fixed model" width="100%" />
+</p>
+
 1. **Broken safety checks let commands run.** When a safety hook crashes or times out, most coding agents let the command go through (`fail-open`) instead of stopping.
 2. **Silent tool output confuses models.** Some harnesses tell the model a command succeeded and printed nothing. Others return a blank screen with no exit code, so models stop early or loop.
 3. **Memory summaries drop late rules.** Harnesses trim old history anywhere from `50%` to `90%` full, and instructions near the end can disappear during summarization.

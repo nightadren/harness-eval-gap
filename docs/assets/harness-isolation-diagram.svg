@@ -1,60 +1,224 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="300" viewBox="0 0 960 300">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 480" width="1280" height="480" role="img" aria-label="Diagram comparing typical bundled evaluations against harness-eval-gap single-knob isolation and external auditing">
   <defs>
-    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
-      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#6b7280"/>
-    </marker>
-    <linearGradient id="accentCard" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.16"/>
-      <stop offset="100%" stop-color="#13161f" stop-opacity="0"/>
+    <clipPath id="frameClip">
+      <rect width="1280" height="480" rx="12" />
+    </clipPath>
+
+    <clipPath id="col2Clip">
+      <rect x="426" y="180" width="428" height="236" />
+    </clipPath>
+
+    <clipPath id="col3Clip">
+      <rect x="854" y="180" width="426" height="236" />
+    </clipPath>
+
+    
+    <linearGradient id="mercurySoft" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e4e4e7" stop-opacity="0.10" />
+      <stop offset="50%" stop-color="#71717a" stop-opacity="0.04" />
+      <stop offset="100%" stop-color="#09090b" stop-opacity="0" />
     </linearGradient>
+
+    <linearGradient id="satinCool" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e0f2fe" />
+      <stop offset="55%" stop-color="#7dd3fc" />
+      <stop offset="100%" stop-color="#0284c7" />
+    </linearGradient>
+
+    <linearGradient id="satinGreen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#d1fae5" />
+      <stop offset="55%" stop-color="#34d399" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+
+    
+    <pattern id="bayer06" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect x="0" y="0" width="1" height="1" fill="#71717a" fill-opacity="0.18" />
+    </pattern>
+
+    <pattern id="bayerCool" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect x="0" y="0" width="1" height="1" fill="#7dd3fc" fill-opacity="0.22" />
+      <rect x="2" y="2" width="1" height="1" fill="#7dd3fc" fill-opacity="0.22" />
+    </pattern>
+
+    <pattern id="bayerGreen" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect x="0" y="0" width="1" height="1" fill="#34d399" fill-opacity="0.20" />
+      <rect x="2" y="2" width="1" height="1" fill="#34d399" fill-opacity="0.20" />
+    </pattern>
   </defs>
 
-  <rect width="960" height="300" rx="14" fill="#0d0f14"/>
-  <rect x="0.75" y="0.75" width="958.5" height="298.5" rx="13.25" fill="none" stroke="#232732" stroke-width="1.5"/>
+  <g clip-path="url(#frameClip)">
+    
+    <rect width="1280" height="480" fill="#09090b" />
 
-  <text x="44" y="46" fill="#f9fafb" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="600" letter-spacing="-0.3">
-    How a test isolates the harness
-  </text>
+    
+    <rect x="0" y="0" width="1280" height="108" fill="#09090b" />
+    <rect x="48" y="34" width="6" height="6" fill="#7dd3fc" />
+    <text x="64" y="41" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="600" letter-spacing="2" fill="#a1a1aa">METHODOLOGY · SINGLE-KNOB ISOLATION</text>
+    <text x="48" y="76" font-family="-apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Inter, Helvetica, Arial, sans-serif" font-size="26" font-weight="700" letter-spacing="-0.8" fill="#fafafa">How harness-eval-gap separates the model from the wrapper</text>
+    <text x="1232" y="41" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" letter-spacing="1.5" fill="#71717a">H0–H5 · FIG 01</text>
 
-  <!-- Step 1 -->
-  <rect x="44" y="72" width="256" height="168" rx="12" fill="#13161f" stroke="#262b38" stroke-width="1.2"/>
-  <text x="68" y="104" fill="#60a5fa" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="0.2">
-    1. Keep the same
-  </text>
-  <g fill="#e5e7eb" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400">
-    <text x="68" y="140">Same AI model</text>
-    <text x="68" y="172">Same test tasks</text>
-    <text x="68" y="204">Same local sandbox</text>
+    
+    <rect x="0" y="108" width="1280" height="72" fill="#0c0c0f" />
+    <rect x="0" y="108" width="210" height="72" fill="url(#bayer06)" />
+    <text x="48" y="148" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="1.6" fill="#71717a">TYPICAL EVAL</text>
+
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12">
+      <rect x="216" y="128" width="136" height="32" rx="6" fill="#111115" stroke="#27272a" />
+      <text x="284" y="148" text-anchor="middle" fill="#a1a1aa">Model + Task</text>
+
+      <text x="368" y="149" text-anchor="middle" fill="#52525b" font-size="16">+</text>
+
+      <rect x="384" y="128" width="420" height="32" rx="6" fill="#111115" stroke="#3f3f46" stroke-dasharray="4 3" />
+      <text x="594" y="148" text-anchor="middle" fill="#d4d4d8">Prompts, tools, retries, compaction &amp; gates changed together</text>
+
+      <line x1="818" y1="144" x2="844" y2="144" stroke="#52525b" stroke-width="1.5" />
+      <polyline points="838,139 844,144 838,149" fill="none" stroke="#52525b" stroke-width="1.5" />
+
+      <rect x="858" y="128" width="156" height="32" rx="6" fill="#111115" stroke="#27272a" />
+      <text x="936" y="148" text-anchor="middle" fill="#a1a1aa">1 Opaque Score</text>
+    </g>
+    <text x="1038" y="148" font-family="-apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Inter, sans-serif" font-size="13" fill="#71717a">Cause of score swing is hidden.</text>
+
+    
+    
+    <g clip-path="url(#col2Clip)">
+      <rect x="426" y="180" width="428" height="236" fill="#0b0c10" />
+      <rect x="640" y="180" width="214" height="236" fill="url(#bayerCool)" opacity="0.55" />
+      <path d="M400 390 C520 340, 620 200, 880 210 L880 290 C680 275, 580 410, 400 430 Z" fill="url(#mercurySoft)" />
+    </g>
+
+    
+    <g clip-path="url(#col3Clip)">
+      <rect x="1050" y="180" width="230" height="236" fill="url(#bayerGreen)" opacity="0.55" />
+    </g>
+
+    
+    <g transform="translate(48, 214)">
+      <text x="0" y="0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" letter-spacing="1.8" fill="#a1a1aa">01 · HOLD CONSTANT</text>
+      <text x="0" y="28" font-family="-apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Inter, sans-serif" font-size="20" font-weight="700" letter-spacing="-0.4" fill="#fafafa">Freeze the baseline</text>
+
+      
+      <g transform="translate(0, 50)" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5">
+        <rect x="0" y="0" width="330" height="30" rx="6" fill="#111115" stroke="#27272a" />
+        <text x="14" y="19" fill="#71717a">MODEL</text>
+        <text x="108" y="19" fill="#fafafa">Locked checkpoint</text>
+        <rect x="308" y="11" width="8" height="8" rx="1" fill="#3f3f46" />
+
+        <rect x="0" y="38" width="330" height="30" rx="6" fill="#111115" stroke="#27272a" />
+        <text x="14" y="57" fill="#71717a">TASK</text>
+        <text x="108" y="57" fill="#fafafa">Same synthetic suite</text>
+        <rect x="308" y="49" width="8" height="8" rx="1" fill="#3f3f46" />
+
+        <rect x="0" y="76" width="330" height="30" rx="6" fill="#111115" stroke="#27272a" />
+        <text x="14" y="95" fill="#71717a">SANDBOX</text>
+        <text x="108" y="95" fill="#fafafa">local_synthetic</text>
+        <rect x="308" y="87" width="8" height="8" rx="1" fill="#3f3f46" />
+      </g>
+
+      <text x="0" y="180" font-family="-apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Inter, sans-serif" font-size="12.5" fill="#71717a">Identical weights and inputs across every run.</text>
+    </g>
+
+    
+    <g transform="translate(474, 214)">
+      <text x="0" y="0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" letter-spacing="1.8" fill="#7dd3fc">02 · VARY ONE KNOB</text>
+      <text x="0" y="28" font-family="-apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Inter, sans-serif" font-size="20" font-weight="700" letter-spacing="-0.4" fill="#fafafa">Change one setting only</text>
+
+      
+      <g transform="translate(0, 50)" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5">
+        <rect x="0" y="0" width="332" height="24" rx="5" fill="#111115" stroke="#27272a" />
+        <text x="12" y="16" fill="#71717a">turn_limit</text>
+        <rect x="292" y="7" width="26" height="10" rx="5" fill="#1f1f24" />
+        <circle cx="297" cy="12" r="3.5" fill="#52525b" />
+
+        <rect x="0" y="30" width="332" height="24" rx="5" fill="#111115" stroke="#27272a" />
+        <text x="12" y="46" fill="#71717a">compaction_policy</text>
+        <rect x="292" y="37" width="26" height="10" rx="5" fill="#1f1f24" />
+        <circle cx="297" cy="42" r="3.5" fill="#52525b" />
+
+        
+        <rect x="0" y="60" width="332" height="28" rx="5" fill="#0c1926" stroke="url(#satinCool)" stroke-width="1.2" />
+        <text x="12" y="78" fill="#fafafa" font-weight="600">gate_crash</text>
+        <text x="242" y="78" fill="#7dd3fc" font-size="10.5" font-weight="700">Δ = 1</text>
+        <rect x="292" y="69" width="26" height="10" rx="5" fill="#0284c7" />
+        <circle cx="313" cy="74" r="3.5" fill="#fafafa" />
+
+        <rect x="0" y="94" width="332" height="24" rx="5" fill="#111115" stroke="#27272a" />
+        <text x="12" y="110" fill="#71717a">prompt_framing</text>
+        <rect x="292" y="101" width="26" height="10" rx="5" fill="#1f1f24" />
+        <circle cx="297" cy="106" r="3.5" fill="#52525b" />
+      </g>
+
+      <text x="0" y="186" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#7dd3fc">enforce_single_knob() <tspan font-family="-apple-system, sans-serif" fill="#71717a">blocks bundled diffs.</tspan></text>
+    </g>
+
+    
+    <g transform="translate(894, 214)">
+      <text x="0" y="0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" letter-spacing="1.8" fill="#34d399">03 · AUDIT EXTERNALLY</text>
+      <text x="0" y="28" font-family="-apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Inter, sans-serif" font-size="20" font-weight="700" letter-spacing="-0.4" fill="#fafafa">Verify outside the workspace</text>
+
+      
+      <g transform="translate(0, 50)" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+        
+        <rect x="0" y="0" width="124" height="114" rx="6" fill="#111115" stroke="#27272a" />
+        <text x="12" y="22" font-size="10" font-weight="700" fill="#71717a" letter-spacing="1">WORKSPACE</text>
+        <text x="12" y="46" font-size="11" fill="#a1a1aa">Agent runs</text>
+        <text x="12" y="62" font-size="11" fill="#a1a1aa">inside here</text>
+        <text x="12" y="96" font-size="9.5" fill="#52525b">NO LOG ACCESS</text>
+
+        
+        <line x1="142" y1="-4" x2="142" y2="118" stroke="#52525b" stroke-width="1.5" stroke-dasharray="3 4" />
+
+        
+        <rect x="160" y="0" width="186" height="114" rx="6" fill="#0a1612" stroke="url(#satinGreen)" stroke-width="1.2" />
+        <text x="174" y="22" font-size="10" font-weight="700" fill="#34d399" letter-spacing="1">cas/ VAULT</text>
+        <text x="174" y="42" font-size="10.5" fill="#d4d4d8">ATIF-v2.0 + SHA-256</text>
+        <text x="174" y="64" font-size="11" fill="#a1a1aa">passed_raw  <tspan fill="#fafafa">6/6</tspan></text>
+        <text x="174" y="82" font-size="11" fill="#a1a1aa">earned      <tspan fill="#fbbf24" font-weight="700">5/6</tspan></text>
+        <rect x="174" y="92" width="150" height="15" rx="3" fill="#291d06" />
+        <text x="249" y="103" text-anchor="middle" font-size="9" font-weight="700" fill="#fbbf24" letter-spacing="0.8">FLAGGED · FAIL-OPEN</text>
+      </g>
+
+      <text x="0" y="186" font-family="-apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Inter, sans-serif" font-size="12.5" fill="#71717a">Crashed safety gates are flagged, not counted.</text>
+    </g>
+
+    
+    <line x1="0" y1="108" x2="1280" y2="108" stroke="#1f1f24" stroke-width="1" />
+    <line x1="0" y1="180" x2="1280" y2="180" stroke="#1f1f24" stroke-width="1" />
+    <line x1="426" y1="180" x2="426" y2="416" stroke="#1f1f24" stroke-width="1" />
+    <line x1="854" y1="180" x2="854" y2="416" stroke="#1f1f24" stroke-width="1" />
+    <line x1="0" y1="416" x2="1280" y2="416" stroke="#1f1f24" stroke-width="1" />
+
+    
+    <g>
+      <circle cx="426" cy="298" r="13" fill="#09090b" stroke="#27272a" stroke-width="1" />
+      <polyline points="424,293 429,298 424,303" fill="none" stroke="#7dd3fc" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+
+      <circle cx="854" cy="298" r="13" fill="#09090b" stroke="#27272a" stroke-width="1" />
+      <polyline points="852,293 857,298 852,303" fill="none" stroke="#34d399" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+
+    
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" letter-spacing="1.1">
+      <text x="48" y="452" fill="#71717a" font-weight="600">PILOT PROOF (48 RUNS)</text>
+
+      <text x="276" y="452">
+        <tspan fill="#71717a">TURN CAP 8→3  </tspan>
+        <tspan fill="#fafafa" font-weight="700">100% → 33.3%</tspan>
+      </text>
+
+      <text x="568" y="452">
+        <tspan fill="#71717a">RULE-PINNING (H2b)  </tspan>
+        <tspan fill="#34d399" font-weight="700">-43% COST</tspan>
+      </text>
+
+      <text x="896" y="452">
+        <tspan fill="#71717a">GATE CRASH (P06)  </tspan>
+        <tspan fill="#fbbf24" font-weight="700">6/6 RAW → 5/6 EARNED</tspan>
+      </text>
+    </g>
   </g>
 
-  <line x1="308" y1="156" x2="342" y2="156" stroke="#6b7280" stroke-width="1.8" marker-end="url(#arr)"/>
-
-  <!-- Step 2 (highlighted cleanly with hint of electric blue) -->
-  <rect x="352" y="72" width="256" height="168" rx="12" fill="#13161f" stroke="#3b82f6" stroke-width="1.5"/>
-  <rect x="352" y="72" width="256" height="168" rx="12" fill="url(#accentCard)"/>
-  <text x="376" y="104" fill="#93c5fd" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="0.2">
-    2. Change one setting
-  </text>
-  <g fill="#f9fafb" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="500">
-    <text x="376" y="140">Turn limit (8 vs. 3)</text>
-    <text x="376" y="172">Memory trimming rule</text>
-    <text x="376" y="204">Retry, prompt, or gate</text>
-  </g>
-
-  <line x1="616" y1="156" x2="650" y2="156" stroke="#6b7280" stroke-width="1.8" marker-end="url(#arr)"/>
-
-  <!-- Step 3 -->
-  <rect x="660" y="72" width="256" height="168" rx="12" fill="#13161f" stroke="#262b38" stroke-width="1.2"/>
-  <text x="684" y="104" fill="#a3e635" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="0.2">
-    3. Compare results
-  </text>
-  <g fill="#e5e7eb" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400">
-    <text x="684" y="140">Pass rate range</text>
-    <text x="684" y="172">Token cost per run</text>
-    <text x="684" y="204">Broken safety checks</text>
-  </g>
-
-  <text x="480" y="272" fill="#9ca3af" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="13" text-anchor="middle">
-    Logs are saved outside the AI's workspace (ATIF-v2.0 + SHA-256) so the model cannot edit its trace.
-  </text>
+  
+  <rect x="0.5" y="0.5" width="1279" height="479" rx="11.5" fill="none" stroke="#27272a" stroke-width="1" />
 </svg>

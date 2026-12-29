@@ -1,55 +1,165 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="220" viewBox="0 0 1000 220">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" width="1280" height="320" role="img" aria-label="harness-eval-gap banner">
   <defs>
-    <!-- Smooth electric-blue-tinted liquid metal gradient -->
-    <linearGradient id="metalBlueGlow" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#1e3a8a" stop-opacity="0.55"/>
-      <stop offset="32%" stop-color="#3b82f6" stop-opacity="0.38"/>
-      <stop offset="56%" stop-color="#e5e7eb" stop-opacity="0.48"/>
-      <stop offset="80%" stop-color="#2563eb" stop-opacity="0.28"/>
-      <stop offset="100%" stop-color="#0d0f14" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="metalRibbon" x1="0%" y1="100%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#0d0f14"/>
-      <stop offset="40%" stop-color="#3b82f6" stop-opacity="0.55"/>
-      <stop offset="68%" stop-color="#f3f4f6" stop-opacity="0.62"/>
-      <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0.35"/>
-    </linearGradient>
-    <linearGradient id="fadeLeft" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#0d0f14" stop-opacity="1"/>
-      <stop offset="62%" stop-color="#0d0f14" stop-opacity="0.94"/>
-      <stop offset="88%" stop-color="#0d0f14" stop-opacity="0.18"/>
-      <stop offset="100%" stop-color="#0d0f14" stop-opacity="0"/>
-    </linearGradient>
-    <clipPath id="clipB">
-      <rect width="1000" height="220" rx="14"/>
+    <clipPath id="frameClip">
+      <rect width="1280" height="320" rx="12" />
     </clipPath>
+
+    <clipPath id="panelClip">
+      <rect x="760" y="0" width="520" height="252" />
+    </clipPath>
+
+    
+    <linearGradient id="mercuryRibbon1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e4e4e7" stop-opacity="0.16" />
+      <stop offset="45%" stop-color="#71717a" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#18181b" stop-opacity="0" />
+    </linearGradient>
+
+    <linearGradient id="mercuryRibbon2" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f4f4f5" stop-opacity="0.14" />
+      <stop offset="55%" stop-color="#52525b" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#09090b" stop-opacity="0" />
+    </linearGradient>
+
+    <linearGradient id="satinSilver" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#f4f4f5" />
+      <stop offset="50%" stop-color="#a1a1aa" />
+      <stop offset="100%" stop-color="#52525b" />
+    </linearGradient>
+
+    <linearGradient id="satinCool" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e0f2fe" />
+      <stop offset="55%" stop-color="#7dd3fc" />
+      <stop offset="100%" stop-color="#0284c7" />
+    </linearGradient>
+
+    <linearGradient id="facetLeft" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fafafa" />
+      <stop offset="100%" stop-color="#a1a1aa" />
+    </linearGradient>
+
+    <linearGradient id="facetRight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7dd3fc" />
+      <stop offset="100%" stop-color="#0369a1" />
+    </linearGradient>
+
+    
+    <pattern id="bayer06" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect x="0" y="0" width="1" height="1" fill="#71717a" fill-opacity="0.18" />
+    </pattern>
+
+    <pattern id="bayer12" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect x="0" y="0" width="1" height="1" fill="#71717a" fill-opacity="0.28" />
+      <rect x="2" y="2" width="1" height="1" fill="#71717a" fill-opacity="0.28" />
+    </pattern>
+
+    <pattern id="bayer25" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect x="0" y="0" width="1" height="1" fill="#a1a1aa" fill-opacity="0.32" />
+      <rect x="2" y="0" width="1" height="1" fill="#a1a1aa" fill-opacity="0.32" />
+      <rect x="0" y="2" width="1" height="1" fill="#a1a1aa" fill-opacity="0.32" />
+      <rect x="2" y="2" width="1" height="1" fill="#a1a1aa" fill-opacity="0.32" />
+    </pattern>
+
+    <pattern id="bayerChamber" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect x="0" y="0" width="1" height="1" fill="#7dd3fc" fill-opacity="0.35" />
+      <rect x="2" y="2" width="1" height="1" fill="#7dd3fc" fill-opacity="0.35" />
+    </pattern>
   </defs>
 
-  <g clip-path="url(#clipB)">
-    <rect width="1000" height="220" fill="#0d0f14"/>
+  <g clip-path="url(#frameClip)">
+    
+    <rect width="1280" height="320" fill="#09090b" />
 
-    <!-- Minimal sculpted liquid-metal curve with electric blue tint -->
-    <path d="M 620 230 C 710 130, 770 20, 895 14 C 950 11, 980 42, 1020 18 L 1020 230 Z" fill="url(#metalBlueGlow)"/>
-    <path d="M 705 230 C 785 110, 845 72, 925 68 C 965 66, 990 92, 1020 72 L 1020 118 C 965 138, 910 105, 815 230 Z" fill="url(#metalRibbon)" opacity="0.65"/>
+    
+    <rect x="0" y="0" width="120" height="252" fill="url(#bayer06)" />
 
-    <!-- Keep left text completely clean -->
-    <rect width="820" height="220" fill="url(#fadeLeft)"/>
+    
+    <g clip-path="url(#panelClip)">
+      <rect x="760" y="0" width="520" height="252" fill="#0c0c0f" />
+      <rect x="760" y="0" width="220" height="252" fill="url(#bayer06)" />
+      <rect x="980" y="0" width="160" height="252" fill="url(#bayer12)" />
+      <rect x="1140" y="0" width="140" height="252" fill="url(#bayer25)" />
 
-    <!-- Single crisp electric blue accent line -->
-    <rect x="52" y="54" width="36" height="3" rx="1.5" fill="#3b82f6"/>
+      
+      <path d="M740 210 C860 190, 920 40, 1080 28 C1190 20, 1250 75, 1300 45 L1300 135 C1220 175, 1140 105, 1040 130 C930 158, 860 260, 740 250 Z" fill="url(#mercuryRibbon1)" />
+      <path d="M760 60 C890 12, 990 165, 1140 155 C1220 150, 1265 110, 1300 95 L1300 190 C1235 225, 1150 230, 1060 200 C940 160, 860 115, 760 130 Z" fill="url(#mercuryRibbon2)" />
 
-    <text x="52" y="114" fill="#f9fafb" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="48" font-weight="700" letter-spacing="-1.4">
-      harness-eval-gap
-    </text>
+      
+      <line x1="1020" y1="0" x2="1020" y2="252" stroke="#27272a" stroke-width="1" />
+      <line x1="760" y1="126" x2="1280" y2="126" stroke="#27272a" stroke-width="1" />
 
-    <text x="52" y="148" fill="#9ca3af" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="400">
-      Measuring how frontier labs and benchmarks test AI inside agent harnesses.
-    </text>
+      
+      <g transform="translate(920, 26) scale(0.78)">
+        <path d="M136 40 H186 A24 24 0 0 1 210 64 V192 A24 24 0 0 1 186 216 H136 Z" fill="url(#bayerChamber)" />
+        <line x1="128" y1="22" x2="128" y2="234" stroke="#52525b" stroke-width="1.5" stroke-dasharray="3 5" />
 
-    <text x="52" y="186" fill="#d1d5db" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500">
-      Adrian Juarez  <tspan fill="#4b5563">·</tspan>  <tspan fill="#9ca3af">v0.4.0</tspan>  <tspan fill="#4b5563">·</tspan>  <tspan fill="#9ca3af">24 labs</tspan>  <tspan fill="#4b5563">·</tspan>  <tspan fill="#9ca3af">24 institutes</tspan>  <tspan fill="#4b5563">·</tspan>  <tspan fill="#9ca3af">59 benchmarks</tspan>  <tspan fill="#4b5563">·</tspan>  <tspan fill="#60a5fa">OpenResearch</tspan>
-    </text>
+        <path d="M114 52 H70 A18 18 0 0 0 52 70 V186 A18 18 0 0 0 70 204 H114" fill="none" stroke="url(#satinSilver)" stroke-width="7" stroke-linecap="round" />
+        <path d="M114 82 H88 A10 10 0 0 0 78 92 V164 A10 10 0 0 0 88 174 H114" fill="none" stroke="#3f3f46" stroke-width="3" stroke-linecap="round" />
+
+        <path d="M142 40 H186 A24 24 0 0 1 210 64 V192 A24 24 0 0 1 186 216 H142" fill="none" stroke="url(#satinCool)" stroke-width="7" stroke-linecap="round" />
+        <path d="M142 72 H174 A12 12 0 0 1 186 84 V172 A12 12 0 0 1 174 184 H142" fill="none" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="2.5" stroke-dasharray="10 7" stroke-linecap="round" />
+
+        <line x1="72" y1="128" x2="196" y2="128" stroke="#e4e4e7" stroke-width="3" stroke-linecap="round" />
+        <line x1="196" y1="112" x2="196" y2="144" stroke="#fafafa" stroke-width="4" stroke-linecap="round" />
+        <line x1="94" y1="120" x2="94" y2="136" stroke="#a1a1aa" stroke-width="2.5" stroke-linecap="round" />
+        <line x1="160" y1="120" x2="160" y2="136" stroke="#7dd3fc" stroke-width="2.5" stroke-linecap="round" />
+        <line x1="178" y1="117" x2="178" y2="139" stroke="#e0f2fe" stroke-width="2.5" stroke-linecap="round" />
+
+        <polygon points="128,96 160,128 128,160 96,128" fill="#09090b" stroke="url(#satinSilver)" stroke-width="3.5" />
+        <polygon points="128,107 128,149 107,128" fill="url(#facetLeft)" />
+        <polygon points="128,107 149,128 128,149" fill="url(#facetRight)" />
+      </g>
+    </g>
+
+    
+    <line x1="760" y1="0" x2="760" y2="252" stroke="#1f1f24" stroke-width="1" />
+    <line x1="0" y1="252" x2="1280" y2="252" stroke="#1f1f24" stroke-width="1" />
+    <g stroke="#52525b" stroke-width="1">
+      <line x1="755" y1="252" x2="765" y2="252" />
+      <line x1="760" y1="247" x2="760" y2="257" />
+    </g>
+
+    
+    <g transform="translate(72, 0)">
+      <rect x="0" y="55" width="6" height="6" fill="#7dd3fc" />
+      <text x="16" y="62" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" letter-spacing="2.2" fill="#a1a1aa">SINGLE-KNOB HARNESS ABLATION</text>
+
+      <text x="-2" y="134" font-family="-apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Inter, Helvetica, Arial, sans-serif" font-size="60" font-weight="700" letter-spacing="-2.4" fill="#fafafa">harness-eval-gap</text>
+
+      <text x="0" y="172" font-family="-apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Inter, Helvetica, Arial, sans-serif" font-size="17.5" font-weight="400" letter-spacing="-0.15" fill="#d4d4d8">Measuring how frontier labs and benchmarks test AI inside agent harnesses.</text>
+
+      <text x="0" y="206" font-family="-apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Inter, Helvetica, Arial, sans-serif" font-size="13.5" fill="#a1a1aa">
+        <tspan fill="#fafafa" font-weight="600">Adrian Juarez</tspan>
+        <tspan fill="#52525b">  ·  </tspan>v0.4.0
+        <tspan fill="#52525b">  ·  </tspan>24 labs
+        <tspan fill="#52525b">  ·  </tspan>24 institutes
+        <tspan fill="#52525b">  ·  </tspan>59 benchmarks
+        <tspan fill="#52525b">  ·  </tspan>
+        <tspan fill="#38bdf8" font-weight="500">OpenResearch</tspan>
+      </text>
+    </g>
+
+    
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" letter-spacing="1.2">
+      <text x="72" y="290">
+        <tspan fill="#fafafa" font-weight="700">138</tspan>
+        <tspan fill="#71717a">  CATALOGED ENTRIES</tspan>
+      </text>
+
+      <text x="320" y="290">
+        <tspan fill="#fafafa" font-weight="700">28+</tspan>
+        <tspan fill="#71717a">  HARNESSES</tspan>
+      </text>
+
+      <text x="792" y="290">
+        <tspan fill="#fafafa" font-weight="700">ATIF-v2.0</tspan>
+        <tspan fill="#71717a">  EXTERNAL CAS + SHA-256</tspan>
+      </text>
+
+      <text x="1208" y="290" text-anchor="end" fill="#71717a">V0.4.0 · MIT</text>
+    </g>
   </g>
 
-  <rect x="0.75" y="0.75" width="998.5" height="218.5" rx="13.25" fill="none" stroke="#232732" stroke-width="1.5"/>
+  
+  <rect x="0.5" y="0.5" width="1279" height="319" rx="11.5" fill="none" stroke="#27272a" stroke-width="1" />
 </svg>
