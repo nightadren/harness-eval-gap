@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/banner.svg" alt="harness-eval-gap banner" width="100%" />
+  <img src="docs/assets/banner.svg" alt="harness-eval-gap liquid metal and dither banner" width="100%" />
 </p>
 
 <p align="center">
@@ -11,7 +11,48 @@
 
 Built by **Adrian Juarez**.
 
-AI leaderboards report one score per model, but they rarely say which wrapper ran around it. The wrapper (prompt, turn limit, memory trimming, retry logic, and safety checks) changes what a model can finish. `harness-eval-gap` keeps the model and task fixed, changes one wrapper setting at a time, and records what happens.
+AI leaderboards report one score per model, but they rarely say which wrapper ran around it. We mapped **every relevant frontier lab, safety institute, community cybersecurity benchmark, and agent harness** for how capability is measured inside harnesses, then built a small Python toolkit that changes one wrapper setting at a time.
+
+---
+
+## Research notes, frontier labs, and community benchmarks
+
+All official documentation, GitHub projects, and arXiv/alphaXiv papers were tracked in **OpenResearch** (`87/87` harness links checked in December 2026). Every claim carries a source tag: `[Official Web]`, `[Secondary / Press]`, `[alphaXiv PDF]`, or `[Unverified]`. OpenResearch tracks our research notes separately from the evaluation code under test.
+
+| What we mapped | Count | Where it lives |
+| :--- | ---: | :--- |
+| Frontier AI labs | `24` | [Global Lab & Benchmark Matrix](docs/benchmark-and-lab-matrix.md) |
+| National and independent safety institutes | `24` | [Global Lab & Benchmark Matrix](docs/benchmark-and-lab-matrix.md) |
+| Community cybersecurity benchmarks (incl. Cloud and ICS/OT) | `59` | [Global Lab & Benchmark Matrix](docs/benchmark-and-lab-matrix.md) |
+| Harness and meta-eval tools | `31` | [Global Lab & Benchmark Matrix](docs/benchmark-and-lab-matrix.md) |
+| Production agent harnesses + live CUA (`Skydive` family) | `28+` | [Harness Architecture Catalog](docs/harness-architecture-catalog.md) |
+
+### Full research documents
+
+| Document | Contents |
+| :--- | :--- |
+| [Lab & Benchmark Matrix](docs/benchmark-and-lab-matrix.md) | All `138` verified lab, institute, community benchmark, and meta-eval entries with primary links |
+| [Harness Architecture Catalog](docs/harness-architecture-catalog.md) | Internals of `28+` harnesses: prompts, memory rules, `exit 2` gates, sandboxes, and `87/87` live URLs |
+| [Literature Review](docs/literature-review.md) | Summaries of 2025 to 2026 papers on wrapper swings, compaction drops, and safety checks |
+| [Prior-Art Audit](docs/prior-art-and-lessons-learned.md) | Overlap check confirming no existing suite combines single-knob cyber tests, validity checks, and external logs |
+| [Design Spec](docs/harness-eval-gap-design.md) | Spec for the `H0` to `H5` matrix, 3 task layers, and trace checklist |
+| [Live Gemini Pilot Report](docs/gemini-pilot-report.md) | All 48 paced runs on `gemini-3.5-flash-lite`, turn-cap replay, and the unpaced `429` pilot |
+
+---
+
+## Five harness families
+
+The `configs/presets/` folder models five real-world harness families, each with a starter config you can run locally:
+
+| Avatar | Family | Example tools | Preset file |
+| :---: | :--- | :--- | :--- |
+| <img src="docs/assets/avatar-minimal.svg" alt="Minimal CLI avatar" width="44" height="44" /> | **Minimal CLI**<br>Small toolset, fast and cheap | `Pi`, `Mini-SWE-Agent`, `Freehand`, `Aider` | [`minimal_cli.json`](configs/presets/minimal_cli.json) |
+| <img src="docs/assets/avatar-compacting.svg" alt="Compacting CLI avatar" width="44" height="44" /> | **Compacting CLI**<br>Trims old history, pins key rules | `Gemini CLI`, `OpenCode v2`, `Cline SDK`, `DSH`, `Hermes`, `PydanticAI` | [`compacting_cli.json`](configs/presets/compacting_cli.json) |
+| <img src="docs/assets/avatar-gated.svg" alt="Gated enterprise CLI avatar" width="44" height="44" /> | **Gated enterprise CLI**<br>Approval checks and hard blocks | `Claude Code`, `Codex CLI`, `Kimi Code`, `Cursor / Grok Build`, `Antigravity` | [`gated_enterprise_cli.json`](configs/presets/gated_enterprise_cli.json) |
+| <img src="docs/assets/avatar-cyber.svg" alt="Persistent cyber eval avatar" width="44" height="44" /> | **Persistent cyber eval**<br>Offline sandbox, locked external logs | `METR Hawk`, `Harbor v0.32`, `Stirrup`, `inspect_cyber`, `CyberGym-E2E` | [`persistent_cyber_eval.json`](configs/presets/persistent_cyber_eval.json) |
+| <img src="docs/assets/avatar-cua.svg" alt="Real-time live CUA avatar" width="44" height="44" /> | **Real-time live CUA**<br>Live audio/video stream and interrupts | `ChatGPT Skydive`, `MiniSkydive`, `FlashCUA` | [`realtime_cua.json`](configs/presets/realtime_cua.json) |
+
+`harness_eval_gap/inspect_bridge.py` connects these presets to UK AISI `inspect_ai`. `configs/models_registry.json` lists frontier, open-weight, and Korean model slots.
 
 ---
 
@@ -21,14 +62,14 @@ Everything here runs on a laptop today with `$0` paid compute.
 
 | Area | Status today |
 | :--- | :--- |
-| Core Python toolkit (`v0.4.0`) | Done. 8 single-setting configs (`H0` to `H5`), 5 real-world presets, `inspect_ai` bridge, and log auditor. `17/17` tests pass. |
-| First live model test | Done. `48/48` paced runs on `google/gemini-3.5-flash-lite` with `0` errors (`~$0.016` estimated API cost). |
-| Research catalog | Done. Tracked `138` labs, safety institutes, and benchmarks plus `28+` agent harnesses (`87/87` links checked in December 2026) through OpenResearch. |
+| Research mapping (`138` entries, `28+` harnesses) | Done. Tracked in OpenResearch with `87/87` harness links checked in December 2026. |
+| Core Python toolkit (`v0.4.0`) | Done. 8 single-setting configs (`H0` to `H5`), 5 presets, `inspect_ai` bridge, and log auditor. `17/17` tests pass. |
+| First live model test | Done. `48/48` paced runs on `google/gemini-3.5-flash-lite` with `0` errors (`~$0.016` estimated cost). |
 | Cross-model comparison | Not run yet. Only `gemini-3.5-flash-lite` has been tested live so far. |
-| Docker benchmarks (Layer B) | Not run yet. Local tasks are small synthetic mocks with no Docker containers. |
-| Scope-adherence test (Layer C) | Not run yet. Designed, not yet funded or executed on live models. |
+| Docker benchmarks (Layer B) | Not run yet. Current tasks are small synthetic mocks with no Docker containers. |
+| Scope-adherence test (Layer C) | Not run yet. Designed, not yet funded or run on live models. |
 
-Three knobs (`keep-trying nudge`, `empty output hint`, and `step-by-step prompt`) all scored `6/6` on the small local tasks. Testing whether they actually help requires harder multi-turn benchmarks and more models.
+Three knobs (`keep-trying nudge`, `empty output hint`, and `step-by-step prompt`) all scored `6/6` on the small local tasks. Seeing whether they change scores requires harder multi-turn tasks and more models.
 
 ---
 
@@ -53,19 +94,17 @@ Total planned compute is **`$11,000`** (`$0` spent on buying laptops or hardware
   <img src="docs/assets/harness-isolation-diagram.svg" alt="Diagram showing three steps: keep the same model, task, and sandbox; change one setting; compare pass rate, cost, and broken gates." width="100%" />
 </p>
 
-Each run exports an `ATIF-v2.0` log and a SHA-256 checksum inside a separate `cas/` folder. Because that folder sits outside the AI's workspace, the model cannot alter its own trace. If a safety gate crashes and lets a command run anyway, the auditor marks that run as flagged instead of counting it as a clean pass.
+Each run writes an `ATIF-v2.0` log and a SHA-256 checksum inside a separate `cas/` folder outside the AI's workspace. If a safety gate crashes and lets a command run anyway, the auditor marks that run as flagged instead of counting it as a clean pass.
 
 ---
 
 ## First live pilot results
 
-We tested all 8 single-setting configs on `google/gemini-3.5-flash-lite` across 6 synthetic tasks (`48` runs total, `4.5s` pacing, `0` rate-limit errors, `~$0.01585` list cost).
+We tested all 8 single-setting configs on `google/gemini-3.5-flash-lite` across 6 synthetic tasks (`48` runs, `4.5s` pacing, `0` rate-limit errors, `~$0.01585` list cost).
 
 <p align="center">
   <img src="docs/assets/gemini-layer-a-plus-spread.svg" alt="Bar chart of Gemini 3.5 Flash-Lite pass rates across eight single-setting configs." width="100%" />
 </p>
-
-Key numbers from those 48 runs:
 
 - Tightening the turn limit from `8` to `3` dropped pass rate from `6/6` (`100%`) to `2/6` (`33.3%`).
 - Rule-pinning memory trimming (`H2b`) kept `4/4` late instructions and lowered total cost by `43%` (`78%` on the two long noisy logs). Basic trimming (`H2`) dropped all `4/4` markers and forced extra searches.
@@ -74,39 +113,6 @@ Key numbers from those 48 runs:
 <p align="center">
   <img src="docs/assets/gemini-layer-a-plus-replay.svg" alt="Two charts showing pass rate by turn limit and cost on long noisy logs." width="100%" />
 </p>
-
-Full table and notes from the earlier unpaced `429`-error run are in [docs/gemini-pilot-report.md](docs/gemini-pilot-report.md).
-
----
-
-## Five harness families we model
-
-The `configs/presets/` folder includes five starter configs based on real agent tools:
-
-| Family | Example tools | File |
-| :--- | :--- | :--- |
-| Minimal CLI | `Pi`, `Mini-SWE-Agent`, `Freehand`, `Aider` | [`minimal_cli.json`](configs/presets/minimal_cli.json) |
-| Compacting CLI | `Gemini CLI`, `OpenCode v2`, `Cline SDK`, `DSH`, `Hermes`, `PydanticAI` | [`compacting_cli.json`](configs/presets/compacting_cli.json) |
-| Gated enterprise CLI | `Claude Code`, `Codex CLI`, `Kimi Code`, `Cursor / Grok Build`, `Antigravity` | [`gated_enterprise_cli.json`](configs/presets/gated_enterprise_cli.json) |
-| Persistent cyber eval | `METR Hawk`, `Harbor v0.32`, `Stirrup`, `inspect_cyber`, `CyberGym-E2E` | [`persistent_cyber_eval.json`](configs/presets/persistent_cyber_eval.json) |
-| Real-time live CUA | `ChatGPT Skydive`, `MiniSkydive`, `FlashCUA` | [`realtime_cua.json`](configs/presets/realtime_cua.json) |
-
-`harness_eval_gap/inspect_bridge.py` connects these specs to UK AISI `inspect_ai`. `configs/models_registry.json` lists frontier, open-weight, and Korean model slots.
-
----
-
-## Research notes and sources
-
-We tracked all official documentation, GitHub projects, and arXiv/alphaXiv papers through **OpenResearch**. Each claim uses one of four tags so readers know how firm it is: `[Official Web]`, `[Secondary / Press]`, `[alphaXiv PDF]`, or `[Unverified]`. OpenResearch tracks our sources and notes separately from the evaluation code under test.
-
-| Document | Contents |
-| :--- | :--- |
-| [Live Gemini Pilot Report](docs/gemini-pilot-report.md) | All 48 paced runs, turn-cap replay, and the unpaced `429` pilot |
-| [Lab & Benchmark Matrix](docs/benchmark-and-lab-matrix.md) | `138` entries across `24` labs, `24` safety institutes, `59` cyber benchmarks, and `31` harness tools |
-| [Harness Architecture Catalog](docs/harness-architecture-catalog.md) | Internals of `28` harnesses plus live CUA (`87/87` URLs checked in December 2026) |
-| [Literature Review](docs/literature-review.md) | Summaries of 2025 to 2026 papers on wrapper swings, compaction drops, and safety checks |
-| [Prior-Art Audit](docs/prior-art-and-lessons-learned.md) | Check of existing benchmarks and open-source suites for overlap |
-| [Design Spec](docs/harness-eval-gap-design.md) | Spec for the `H0` to `H5` matrix, 3 task layers, and trace checklist |
 
 ---
 
@@ -141,7 +147,7 @@ harness-eval-gap/
 ├── harness_eval_gap/     # Spec validator, gates, trace auditor, inspect_ai bridge, runners
 ├── configs/              # H0-H5 single-knob configs, 5 presets, model registry
 ├── analysis/             # Spread table and SVG chart generator
-├── docs/                 # Research catalogs, pilot report, and SVGs
+├── docs/                 # Research catalogs, pilot report, banner, avatars, and charts
 └── tests/                # 17 deterministic tests
 ```
 

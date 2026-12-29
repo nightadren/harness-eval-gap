@@ -1,22 +1,72 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="220" viewBox="0 0 1000 220">
-  <rect width="1000" height="220" rx="12" fill="#111113"/>
-  <rect x="0.75" y="0.75" width="998.5" height="218.5" rx="11.25" fill="none" stroke="#27272a" stroke-width="1.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="230" viewBox="0 0 1000 230">
+  <defs>
+    <!-- Ordered Bayer-style dither dot field -->
+    <pattern id="bayerDither" width="8" height="8" patternUnits="userSpaceOnUse">
+      <rect x="0" y="0" width="2" height="2" fill="#e4e4e7" fill-opacity="0.22"/>
+      <rect x="4" y="4" width="2" height="2" fill="#a1a1aa" fill-opacity="0.18"/>
+      <rect x="4" y="0" width="1.2" height="1.2" fill="#d4ff4f" fill-opacity="0.22"/>
+    </pattern>
+    <pattern id="bayerDense" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect x="0" y="0" width="1.3" height="1.3" fill="#fafafa" fill-opacity="0.25"/>
+      <rect x="2" y="2" width="1" height="1" fill="#71717a" fill-opacity="0.2"/>
+    </pattern>
 
-  <text x="56" y="88" fill="#f4f3ef" font-family="Georgia, 'Times New Roman', serif" font-size="56" letter-spacing="-1">harness-eval-gap</text>
+    <!-- Liquid metal chrome gradients -->
+    <linearGradient id="metalBand1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#27272a"/>
+      <stop offset="22%" stop-color="#e4e4e7"/>
+      <stop offset="38%" stop-color="#3f3f46"/>
+      <stop offset="56%" stop-color="#fafafa"/>
+      <stop offset="76%" stop-color="#52525b"/>
+      <stop offset="100%" stop-color="#18181b"/>
+    </linearGradient>
+    <linearGradient id="metalBand2" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#18181b"/>
+      <stop offset="30%" stop-color="#a1a1aa"/>
+      <stop offset="50%" stop-color="#f4f4f5"/>
+      <stop offset="72%" stop-color="#27272a"/>
+      <stop offset="100%" stop-color="#09090b"/>
+    </linearGradient>
+    <linearGradient id="leftVeil" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0c0c0e" stop-opacity="1"/>
+      <stop offset="58%" stop-color="#0c0c0e" stop-opacity="0.96"/>
+      <stop offset="82%" stop-color="#0c0c0e" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#0c0c0e" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="cardClip">
+      <rect width="1000" height="230" rx="12"/>
+    </clipPath>
+  </defs>
 
-  <text x="56" y="130" fill="#a1a1aa" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="20">
-    Measure how much of an AI's score comes from the model vs. the wrapper around it.
-  </text>
+  <g clip-path="url(#cardClip)">
+    <!-- Base matte obsidian -->
+    <rect width="1000" height="230" fill="#0c0c0e"/>
 
-  <line x1="56" y1="160" x2="944" y2="160" stroke="#27272a" stroke-width="1"/>
+    <!-- Right-side ordered dither backing -->
+    <rect x="610" y="0" width="390" height="230" fill="url(#bayerDither)"/>
 
-  <text x="56" y="188" fill="#d4d4d8" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="13.5">
-    Adrian Juarez
-  </text>
-  <text x="164" y="188" fill="#71717a" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="13">
-    v0.4.0  ·  Sources tracked in OpenResearch  ·  MIT License
-  </text>
+    <!-- Flowing liquid metal ribbon sculpture on right (clean, calm, uncluttered) -->
+    <path d="M 650 245 C 720 155, 760 40, 860 35 C 930 32, 950 92, 1020 20 L 1020 245 Z" fill="url(#metalBand2)" opacity="0.72"/>
+    <path d="M 700 245 C 765 130, 815 80, 900 72 C 960 66, 975 120, 1020 76 L 1020 165 C 950 185, 870 155, 785 245 Z" fill="url(#metalBand1)" opacity="0.9"/>
+    <path d="M 745 245 C 805 170, 865 125, 935 122 C 975 120, 995 148, 1020 128 L 1020 152 C 978 164, 922 146, 860 205 C 835 228, 818 238, 800 245 Z" fill="#fafafa" fill-opacity="0.38"/>
+    <!-- Subtle dither overlay clipped across the liquid metal -->
+    <rect x="650" y="0" width="350" height="230" fill="url(#bayerDense)" opacity="0.45"/>
 
-  <!-- Subtle single accent bar on left edge -->
-  <rect x="0" y="36" width="4" height="148" fill="#d4ff4f"/>
+    <!-- Dark veil keeping left text crisp and readable -->
+    <rect width="790" height="230" fill="url(#leftVeil)"/>
+
+    <!-- Clean typography -->
+    <text x="52" y="92" fill="#f4f3ef" font-family="Georgia, 'Times New Roman', serif" font-size="56" letter-spacing="-1">harness-eval-gap</text>
+    <text x="54" y="134" fill="#b4b4bc" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="18.5">
+      Mapping how frontier labs and community benchmarks test AI inside agent harnesses.
+    </text>
+
+    <line x1="54" y1="166" x2="690" y2="166" stroke="#27272a" stroke-width="1"/>
+    <text x="54" y="194" fill="#e4e4e7" font-family="ui-sans-serif, system-ui, Arial, sans-serif" font-size="13.5" font-weight="600">Adrian Juarez</text>
+    <text x="158" y="194" fill="#8b8b94" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12.5">
+      v0.4.0 · 24 labs · 24 institutes · 59 benchmarks · OpenResearch
+    </text>
+  </g>
+
+  <rect x="0.75" y="0.75" width="998.5" height="228.5" rx="11.25" fill="none" stroke="#27272a" stroke-width="1.5"/>
 </svg>

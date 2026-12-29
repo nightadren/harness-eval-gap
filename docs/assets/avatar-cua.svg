@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="lm5" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#27272a"/>
+      <stop offset="28%" stop-color="#fafafa"/>
+      <stop offset="52%" stop-color="#fb7185"/>
+      <stop offset="76%" stop-color="#a1a1aa"/>
+      <stop offset="100%" stop-color="#18181b"/>
+    </linearGradient>
+    <pattern id="d5" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect x="0" y="0" width="1.5" height="1.5" fill="#fb7185" fill-opacity="0.22"/>
+      <rect x="2" y="2" width="1" height="1" fill="#fafafa" fill-opacity="0.18"/>
+    </pattern>
+    <clipPath id="c5"><rect width="64" height="64" rx="14"/></clipPath>
+  </defs>
+  <g clip-path="url(#c5)">
+    <rect width="64" height="64" fill="#101012"/>
+    <rect width="64" height="64" fill="url(#d5)" opacity="0.8"/>
+    <!-- Live A/V ripple rings in liquid metal + coral dot -->
+    <circle cx="32" cy="32" r="20" fill="none" stroke="url(#lm5)" stroke-width="2.5" opacity="0.75"/>
+    <circle cx="32" cy="32" r="12" fill="none" stroke="url(#lm5)" stroke-width="3.5"/>
+    <circle cx="32" cy="32" r="5" fill="#fb7185"/>
+    <circle cx="30.5" cy="30.5" r="1.6" fill="#fafafa"/>
+  </g>
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="13.25" fill="none" stroke="#3f3f46" stroke-width="1.2"/>
+</svg>
