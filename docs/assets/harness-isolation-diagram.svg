@@ -1,67 +1,113 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="310" viewBox="0 0 960 310">
   <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-      <path d="M 0 1 L 9 5 L 0 9 z" fill="#a1a1aa"/>
+    <!-- Ordered Bayer-style dither (matches banner & avatars) -->
+    <pattern id="ditherBg" width="8" height="8" patternUnits="userSpaceOnUse">
+      <rect x="0" y="0" width="1.6" height="1.6" fill="#e4e4e7" fill-opacity="0.11"/>
+      <rect x="4" y="4" width="1.6" height="1.6" fill="#71717a" fill-opacity="0.11"/>
+    </pattern>
+    <pattern id="ditherLime" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect x="0" y="0" width="1.4" height="1.4" fill="#d4ff4f" fill-opacity="0.16"/>
+      <rect x="2" y="2" width="1" height="1" fill="#e4e4e7" fill-opacity="0.08"/>
+    </pattern>
+
+    <!-- Liquid metal chrome gradients -->
+    <linearGradient id="chromeBar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3f3f46"/>
+      <stop offset="30%" stop-color="#e4e4e7"/>
+      <stop offset="55%" stop-color="#fafafa"/>
+      <stop offset="80%" stop-color="#52525b"/>
+      <stop offset="100%" stop-color="#27272a"/>
+    </linearGradient>
+    <linearGradient id="chromeEdge" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#52525b"/>
+      <stop offset="45%" stop-color="#e4e4e7"/>
+      <stop offset="100%" stop-color="#27272a"/>
+    </linearGradient>
+    <linearGradient id="chromeLime" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#52525b"/>
+      <stop offset="35%" stop-color="#d4ff4f"/>
+      <stop offset="70%" stop-color="#f4f4f5"/>
+      <stop offset="100%" stop-color="#3f3f46"/>
+    </linearGradient>
+    <marker id="arrowChrome" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#e4e4e7"/>
     </marker>
+    <clipPath id="outerClip">
+      <rect width="960" height="310" rx="12"/>
+    </clipPath>
   </defs>
 
-  <rect width="960" height="310" rx="12" fill="#111113"/>
+  <g clip-path="url(#outerClip)">
+    <rect width="960" height="310" fill="#0c0c0e"/>
+    <rect width="960" height="310" fill="url(#ditherBg)"/>
+
+    <!-- Subtle liquid-metal corner sheen -->
+    <path d="M 760 0 L 960 0 L 960 110 C 890 85, 830 55, 760 0 Z" fill="url(#chromeBar)" opacity="0.14"/>
+
+    <!-- Serif title matching banner -->
+    <text x="40" y="42" fill="#f4f3ef" font-family="Georgia, 'Times New Roman', serif" font-size="22" letter-spacing="-0.3">
+      How a test isolates the harness
+    </text>
+
+    <!-- Box 1: Keep the same -->
+    <rect x="40" y="64" width="260" height="186" rx="12" fill="#101012" stroke="url(#chromeEdge)" stroke-width="1.3"/>
+    <rect x="40" y="64" width="260" height="4" rx="2" fill="url(#chromeBar)" opacity="0.8"/>
+    <text x="64" y="98" fill="#60a5fa" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700">
+      1. Keep the same
+    </text>
+    <g fill="#e4e4e7" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="14.5">
+      <text x="64" y="132">Same AI model</text>
+      <text x="64" y="164">Same synthetic tasks</text>
+      <text x="64" y="196">Same local sandbox</text>
+    </g>
+    <text x="64" y="228" fill="#8b8b94" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11.5">
+      no live targets · no network
+    </text>
+
+    <!-- Arrow 1 -> 2 -->
+    <line x1="306" y1="157" x2="342" y2="157" stroke="url(#chromeBar)" stroke-width="2" marker-end="url(#arrowChrome)"/>
+
+    <!-- Box 2: Change one setting (hero liquid-lime card) -->
+    <rect x="350" y="64" width="260" height="186" rx="12" fill="#101012"/>
+    <rect x="350" y="182" width="260" height="68" rx="12" fill="url(#ditherLime)" opacity="0.65"/>
+    <rect x="350" y="64" width="260" height="186" rx="12" fill="none" stroke="url(#chromeLime)" stroke-width="1.6"/>
+    <rect x="350" y="64" width="260" height="4" rx="2" fill="#d4ff4f"/>
+    <text x="374" y="98" fill="#d4ff4f" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700">
+      2. Change one setting
+    </text>
+    <g fill="#f4f3ef" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="14.5">
+      <text x="374" y="132">Turn limit (8 vs. 3)</text>
+      <text x="374" y="164">Memory trimming rule</text>
+      <text x="374" y="196">Retry, prompt, or gate</text>
+    </g>
+    <text x="374" y="228" fill="#d4ff4f" fill-opacity="0.85" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11.5">
+      one knob per run enforced
+    </text>
+
+    <!-- Arrow 2 -> 3 -->
+    <line x1="616" y1="157" x2="652" y2="157" stroke="url(#chromeBar)" stroke-width="2" marker-end="url(#arrowChrome)"/>
+
+    <!-- Box 3: Compare results -->
+    <rect x="660" y="64" width="260" height="186" rx="12" fill="#101012" stroke="url(#chromeEdge)" stroke-width="1.3"/>
+    <rect x="660" y="64" width="260" height="4" rx="2" fill="url(#chromeBar)" opacity="0.8"/>
+    <text x="684" y="98" fill="#fb7185" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700">
+      3. Compare results
+    </text>
+    <g fill="#e4e4e7" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="14.5">
+      <text x="684" y="132">Pass rate range</text>
+      <text x="684" y="164">Token cost per run</text>
+      <text x="684" y="196">Broken safety checks</text>
+    </g>
+    <text x="684" y="228" fill="#8b8b94" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11.5">
+      flags fail-open crashes
+    </text>
+
+    <!-- Bottom divider & caption -->
+    <line x1="40" y1="266" x2="920" y2="266" stroke="#27272a" stroke-width="1"/>
+    <text x="480" y="288" fill="#a1a1aa" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="12.5" text-anchor="middle">
+      Logs are written outside the AI's workspace (ATIF-v2.0 + SHA-256) so the model cannot edit its own trace.
+    </text>
+  </g>
+
   <rect x="0.75" y="0.75" width="958.5" height="308.5" rx="11.25" fill="none" stroke="#27272a" stroke-width="1.5"/>
-
-  <text x="40" y="42" fill="#f4f3ef" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="20" font-weight="600">
-    How a test works
-  </text>
-
-  <!-- Box 1: Keep the same -->
-  <rect x="40" y="64" width="260" height="186" rx="10" fill="#18181b" stroke="#3f3f46" stroke-width="1"/>
-  <text x="64" y="96" fill="#93c5fd" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700">
-    1. Keep the same
-  </text>
-  <g fill="#e4e4e7" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="14.5">
-    <text x="64" y="132">Same AI model</text>
-    <text x="64" y="164">Same synthetic tasks</text>
-    <text x="64" y="196">Same local sandbox</text>
-  </g>
-  <text x="64" y="228" fill="#71717a" font-family="ui-sans-serif, system-ui, Arial, sans-serif" font-size="12">
-    No real targets or internet
-  </text>
-
-  <!-- Arrow 1 -> 2 -->
-  <line x1="306" y1="157" x2="342" y2="157" stroke="#a1a1aa" stroke-width="2" marker-end="url(#arrow)"/>
-
-  <!-- Box 2: Change 1 setting -->
-  <rect x="350" y="64" width="260" height="186" rx="10" fill="#18181b" stroke="#d4ff4f" stroke-width="1.5"/>
-  <text x="374" y="96" fill="#d4ff4f" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700">
-    2. Change one setting
-  </text>
-  <g fill="#e4e4e7" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="14.5">
-    <text x="374" y="132">Turn limit (8 vs. 3)</text>
-    <text x="374" y="164">Memory trimming rule</text>
-    <text x="374" y="196">Retry, prompt, or gate</text>
-  </g>
-  <text x="374" y="228" fill="#a1a1aa" font-family="ui-sans-serif, system-ui, Arial, sans-serif" font-size="12">
-    Code blocks changing two at once
-  </text>
-
-  <!-- Arrow 2 -> 3 -->
-  <line x1="616" y1="157" x2="652" y2="157" stroke="#a1a1aa" stroke-width="2" marker-end="url(#arrow)"/>
-
-  <!-- Box 3: Compare results -->
-  <rect x="660" y="64" width="260" height="186" rx="10" fill="#18181b" stroke="#3f3f46" stroke-width="1"/>
-  <text x="684" y="96" fill="#fca5a5" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700">
-    3. Compare results
-  </text>
-  <g fill="#e4e4e7" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="14.5">
-    <text x="684" y="132">Pass rate range</text>
-    <text x="684" y="164">Token cost per run</text>
-    <text x="684" y="196">Broken safety checks</text>
-  </g>
-  <text x="684" y="228" fill="#71717a" font-family="ui-sans-serif, system-ui, Arial, sans-serif" font-size="12">
-    Flags crashes instead of hiding them
-  </text>
-
-  <!-- Plain bottom caption -->
-  <text x="480" y="282" fill="#a1a1aa" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="13" text-anchor="middle">
-    Logs are written outside the AI's workspace so the model cannot edit its own trace.
-  </text>
 </svg>
