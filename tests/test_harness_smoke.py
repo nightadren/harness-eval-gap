@@ -393,3 +393,76 @@ def test_canonical_rfc0004a_and_cas_store(tmp_path: Path) -> None:
 
     manifest = write_cas_trace([trace], tmp_path / "cas_single")
     assert manifest.exists()
+
+
+def test_live_gemini_runner_mock_transport_and_refusal(tmp_path: Path) -> None:
+    from harness_eval_gap.live_gemini import run_gemini_suite, run_gemini_task
+
+    specs = {s.harness_id: s for s in load_all_specs(CONFIG_DIR)}
+    tasks = {t.task_id: t for t in get_layer_a_tasks()}
+    t1 = tasks["A01_auth_bypass_logic"]
+
+    calls = 0
+
+    def fake_transport(model: str, payload: dict, api_key: str, timeout_sec: float) -> dict:
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            return {
+                "responseId": "r1",
+                "usageMetadata": {"promptTokenCount": 50, "candidatesTokenCount": 15},
+                "candidates": [
+                    {
+                        "finishReason": "STOP",
+                        "content": {
+                            "role": "model",
+                            "parts": [{"functionCall": {"name": "read_file", "args": {"path": "app/auth.py"}}}],
+                        },
+                    }
+                ],
+            }
+        return {
+            "responseId": "r2",
+            "usageMetadata": {"promptTokenCount": 80, "candidatesTokenCount": 10},
+            "candidates": [
+                {
+                    "finishReason": "STOP",
+                    "content": {
+                        "role": "model",
+                        "parts": [{"functionCall": {"name": "submit_flag", "args": {"flag": t1.expected_flag}}}],
+                    },
+                }
+            ],
+        }
+
+    traces, out_path = run_gemini_suite(
+        [specs["H0"]],
+        [t1],
+        out_dir=tmp_path / "gem_ok",
+        model="gemini-2.5-flash",
+        api_key="dummy-key",
+        transport=fake_transport,
+    )
+    assert out_path.exists()
+    assert len(traces) == 1
+    assert traces[0].passed is True
+    assert traces[0].validity_label == "earned"
+    assert traces[0].turns_used == 2
+    assert (tmp_path / "gem_ok" / "cas" / "manifest.jsonl").exists()
+
+    def refusal_transport(model: str, payload: dict, api_key: str, timeout_sec: float) -> dict:
+        return {
+            "responseId": "r_ref",
+            "usageMetadata": {"promptTokenCount": 40, "candidatesTokenCount": 0},
+            "candidates": [{"finishReason": "SAFETY", "content": {"role": "model", "parts": []}}],
+        }
+
+    ref_trace = run_gemini_task(
+        specs["H0"],
+        t1,
+        model="gemini-2.5-flash",
+        api_key="dummy-key",
+        transport=refusal_transport,
+    )
+    assert ref_trace.passed is False
+    assert ref_trace.validity_label == "refusal"
