@@ -1,95 +1,126 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="290" viewBox="0 0 900 290">
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="295" viewBox="0 0 900 295">
   <defs>
     <pattern id="ditherReplay" width="8" height="8" patternUnits="userSpaceOnUse">
-      <rect x="0" y="0" width="1.5" height="1.5" fill="#e4e4e7" fill-opacity="0.10"/>
-      <rect x="4" y="4" width="1.5" height="1.5" fill="#71717a" fill-opacity="0.10"/>
+      <rect x="0" y="0" width="1.5" height="1.5" fill="#e4e4e7" fill-opacity="0.12"/>
+      <rect x="4" y="4" width="1.5" height="1.5" fill="#71717a" fill-opacity="0.12"/>
     </pattern>
     <pattern id="ditherSaved" width="4" height="4" patternUnits="userSpaceOnUse">
-      <rect x="0" y="0" width="1.2" height="1.2" fill="#71717a" fill-opacity="0.38"/>
+      <rect x="0" y="0" width="1.3" height="1.3" fill="#a1a1aa" fill-opacity="0.34"/>
     </pattern>
+    <linearGradient id="liqBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#18181b"/>
+      <stop offset="28%" stop-color="#e4e4e7"/>
+      <stop offset="50%" stop-color="#3f3f46"/>
+      <stop offset="76%" stop-color="#fafafa"/>
+      <stop offset="100%" stop-color="#18181b"/>
+    </linearGradient>
+    <linearGradient id="liqFrame" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fafafa" stop-opacity="0.82"/>
+      <stop offset="45%" stop-color="#52525b" stop-opacity="0.6"/>
+      <stop offset="78%" stop-color="#e4e4e7" stop-opacity="0.78"/>
+      <stop offset="100%" stop-color="#27272a" stop-opacity="0.85"/>
+    </linearGradient>
     <linearGradient id="areaChromeLime" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#d4ff4f" stop-opacity="0.24"/>
+      <stop offset="0%" stop-color="#d4ff4f" stop-opacity="0.30"/>
+      <stop offset="55%" stop-color="#fafafa" stop-opacity="0.08"/>
       <stop offset="100%" stop-color="#0c0c0e" stop-opacity="0"/>
     </linearGradient>
     <linearGradient id="barMetalBlue" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#3f3f46"/>
-      <stop offset="30%" stop-color="#60a5fa"/>
-      <stop offset="72%" stop-color="#e4e4e7"/>
-      <stop offset="100%" stop-color="#60a5fa"/>
+      <stop offset="0%" stop-color="#27272a"/>
+      <stop offset="22%" stop-color="#60a5fa"/>
+      <stop offset="52%" stop-color="#f4f4f5"/>
+      <stop offset="78%" stop-color="#60a5fa"/>
+      <stop offset="100%" stop-color="#3b82f6"/>
     </linearGradient>
     <linearGradient id="barMetalLime" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#52525b"/>
-      <stop offset="45%" stop-color="#d4ff4f"/>
-      <stop offset="100%" stop-color="#fafafa"/>
+      <stop offset="0%" stop-color="#3f3f46"/>
+      <stop offset="30%" stop-color="#d4ff4f"/>
+      <stop offset="66%" stop-color="#fafafa"/>
+      <stop offset="100%" stop-color="#d4ff4f"/>
+    </linearGradient>
+    <linearGradient id="specularTop" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.45"/>
+      <stop offset="45%" stop-color="#ffffff" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.22"/>
     </linearGradient>
     <clipPath id="clipReplay">
-      <rect width="900" height="290" rx="12"/>
+      <rect width="900" height="295" rx="12"/>
     </clipPath>
   </defs>
 
   <g clip-path="url(#clipReplay)">
-    <rect width="900" height="290" fill="#0c0c0e"/>
-    <rect width="900" height="290" fill="url(#ditherReplay)"/>
+    <rect width="900" height="295" fill="#0c0c0e"/>
+    <rect width="900" height="295" fill="url(#ditherReplay)"/>
+
+    <!-- Flowing liquid metal backdrop sweeps -->
+    <path d="M -20 295 L -20 225 C 150 280, 290 190, 460 250 C 640 310, 770 185, 920 220 L 920 295 Z" fill="url(#liqBg)" opacity="0.22"/>
+    <path d="M 630 0 L 900 0 L 900 110 C 810 85, 735 45, 630 0 Z" fill="url(#liqBg)" opacity="0.18"/>
+    <rect width="900" height="295" fill="#0c0c0e" fill-opacity="0.32"/>
+
+    <!-- Top chrome accent rail -->
+    <rect x="0" y="0" width="900" height="4" fill="url(#liqBg)" opacity="0.78"/>
 
     <!-- Left panel: turn limit vs pass rate -->
-    <text x="36" y="42" fill="#f4f3ef" font-family="Georgia, 'Times New Roman', serif" font-size="18.5" letter-spacing="-0.2">
+    <text x="36" y="44" fill="#f4f3ef" font-family="Georgia, 'Times New Roman', serif" font-size="18.5" letter-spacing="-0.2">
       Pass rate by turn limit (H0 replay)
     </text>
     <g stroke="#27272a" stroke-width="1">
-      <line x1="76" y1="70" x2="416" y2="70"/>
-      <line x1="76" y1="145" x2="416" y2="145"/>
-      <line x1="76" y1="220" x2="416" y2="220"/>
+      <line x1="76" y1="72" x2="416" y2="72"/>
+      <line x1="76" y1="147" x2="416" y2="147"/>
+      <line x1="76" y1="222" x2="416" y2="222"/>
     </g>
     <g fill="#71717a" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11" text-anchor="end">
-      <text x="66" y="74">100%</text>
-      <text x="66" y="149">50%</text>
-      <text x="66" y="224">0%</text>
+      <text x="66" y="76">100%</text>
+      <text x="66" y="151">50%</text>
+      <text x="66" y="226">0%</text>
     </g>
-    <!-- Area + stroke: 1t=76(0%), 2t=144(16.7%), 3t=212(33.3%), 4t=280(66.7%), 5t=348(66.7%), 6t=416(100%) -->
-    <polygon points="76,220 144,195 212,170 280,120 348,120 416,70 416,220 76,220" fill="url(#areaChromeLime)"/>
-    <polyline points="76,220 144,195 212,170 280,120 348,120 416,70" fill="none" stroke="url(#barMetalLime)" stroke-width="3" stroke-linejoin="round"/>
+    <polygon points="76,222 144,197 212,172 280,122 348,122 416,72 416,222 76,222" fill="url(#areaChromeLime)"/>
+    <polyline points="76,222 144,197 212,172 280,122 348,122 416,72" fill="none" stroke="url(#barMetalLime)" stroke-width="3.5" stroke-linejoin="round"/>
     <g fill="#d4ff4f">
-      <circle cx="76" cy="220" r="4"/>
-      <circle cx="144" cy="195" r="4"/>
-      <circle cx="212" cy="170" r="4.5" fill="#fb7185" stroke="#0c0c0e" stroke-width="1"/>
-      <circle cx="280" cy="120" r="4"/>
-      <circle cx="348" cy="120" r="4"/>
-      <circle cx="416" cy="70" r="4.5" fill="#fafafa" stroke="#d4ff4f" stroke-width="1.5"/>
+      <circle cx="76" cy="222" r="4"/>
+      <circle cx="144" cy="197" r="4"/>
+      <circle cx="212" cy="172" r="5" fill="#fb7185" stroke="#fafafa" stroke-width="1.2"/>
+      <circle cx="280" cy="122" r="4"/>
+      <circle cx="348" cy="122" r="4"/>
+      <circle cx="416" cy="72" r="5" fill="#fafafa" stroke="#d4ff4f" stroke-width="1.8"/>
     </g>
-    <g fill="#a1a1aa" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11" text-anchor="middle">
-      <text x="76" y="244">1t</text>
-      <text x="144" y="244">2t</text>
-      <text x="212" y="244" fill="#fb7185" font-weight="700">3t</text>
-      <text x="280" y="244">4t</text>
-      <text x="348" y="244">5t</text>
-      <text x="416" y="244">6t</text>
+    <g fill="#d4d4d8" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11" text-anchor="middle">
+      <text x="76" y="246">1t</text>
+      <text x="144" y="246">2t</text>
+      <text x="212" y="246" fill="#fb7185" font-weight="700">3t</text>
+      <text x="280" y="246">4t</text>
+      <text x="348" y="246">5t</text>
+      <text x="416" y="246">6t</text>
     </g>
-    <text x="212" y="157" fill="#fb7185" font-family="ui-monospace, monospace" font-size="11" font-weight="700" text-anchor="middle">33%</text>
-    <text x="408" y="59" fill="#d4ff4f" font-family="ui-monospace, monospace" font-size="11" font-weight="700" text-anchor="middle">100%</text>
+    <text x="212" y="159" fill="#fb7185" font-family="ui-monospace, monospace" font-size="11" font-weight="700" text-anchor="middle">33%</text>
+    <text x="406" y="61" fill="#d4ff4f" font-family="ui-monospace, monospace" font-size="11" font-weight="700" text-anchor="middle">100%</text>
 
-    <!-- Divider -->
-    <line x1="454" y1="30" x2="454" y2="260" stroke="#27272a" stroke-width="1"/>
+    <!-- Metallic vertical divider -->
+    <line x1="454" y1="28" x2="454" y2="264" stroke="url(#liqFrame)" stroke-opacity="0.45" stroke-width="1"/>
 
     <!-- Right panel: Cost on noisy logs -->
-    <text x="488" y="42" fill="#f4f3ef" font-family="Georgia, 'Times New Roman', serif" font-size="18.5" letter-spacing="-0.2">
+    <text x="488" y="44" fill="#f4f3ef" font-family="Georgia, 'Times New Roman', serif" font-size="18.5" letter-spacing="-0.2">
       Cost on long noisy logs (P01 + P02)
     </text>
     <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="13">
-      <text x="488" y="90" fill="#e4e4e7">No trimming</text>
-      <text x="860" y="90" fill="#a1a1aa" font-family="ui-monospace, monospace" font-size="12" text-anchor="end">$0.00126</text>
-      <rect x="488" y="100" width="372" height="22" rx="5" fill="url(#barMetalBlue)"/>
+      <text x="488" y="92" fill="#e4e4e7">No trimming</text>
+      <text x="860" y="92" fill="#d4d4d8" font-family="ui-monospace, monospace" font-size="12" text-anchor="end">$0.00126</text>
+      <rect x="488" y="102" width="372" height="22" rx="5" fill="url(#barMetalBlue)"/>
+      <rect x="488" y="102" width="372" height="22" rx="5" fill="url(#specularTop)"/>
 
-      <text x="488" y="152" fill="#e4e4e7">Basic trim (dropped 4/4 markers)</text>
-      <text x="860" y="152" fill="#a1a1aa" font-family="ui-monospace, monospace" font-size="12" text-anchor="end">$0.00057 (-55%)</text>
-      <rect x="488" y="162" width="372" height="22" rx="5" fill="url(#ditherSaved)" stroke="#27272a"/>
-      <rect x="488" y="162" width="168" height="22" rx="5" fill="url(#barMetalBlue)" opacity="0.72"/>
+      <text x="488" y="154" fill="#e4e4e7">Basic trim (dropped 4/4 markers)</text>
+      <text x="860" y="154" fill="#d4d4d8" font-family="ui-monospace, monospace" font-size="12" text-anchor="end">$0.00057 (-55%)</text>
+      <rect x="488" y="164" width="372" height="22" rx="5" fill="url(#ditherSaved)" stroke="#3f3f46"/>
+      <rect x="488" y="164" width="168" height="22" rx="5" fill="url(#barMetalBlue)" opacity="0.78"/>
+      <rect x="488" y="164" width="168" height="22" rx="5" fill="url(#specularTop)"/>
 
-      <text x="488" y="214" fill="#d4ff4f" font-weight="600">Smart trim (kept 4/4 markers)</text>
-      <text x="860" y="214" fill="#d4ff4f" font-family="ui-monospace, monospace" font-size="12" font-weight="700" text-anchor="end">$0.00028 (-78%)</text>
-      <rect x="488" y="224" width="372" height="22" rx="5" fill="url(#ditherSaved)" stroke="#3f3f46"/>
-      <rect x="488" y="224" width="83" height="22" rx="5" fill="url(#barMetalLime)"/>
+      <text x="488" y="216" fill="#d4ff4f" font-weight="600">Smart trim (kept 4/4 markers)</text>
+      <text x="860" y="216" fill="#d4ff4f" font-family="ui-monospace, monospace" font-size="12" font-weight="700" text-anchor="end">$0.00028 (-78%)</text>
+      <rect x="488" y="226" width="372" height="22" rx="5" fill="url(#ditherSaved)" stroke="#52525b"/>
+      <rect x="488" y="226" width="83" height="22" rx="5" fill="url(#barMetalLime)"/>
+      <rect x="488" y="226" width="83" height="22" rx="5" fill="url(#specularTop)"/>
     </g>
   </g>
 
-  <rect x="0.75" y="0.75" width="898.5" height="288.5" rx="11.25" fill="none" stroke="#27272a" stroke-width="1.5"/>
+  <rect x="0.75" y="0.75" width="898.5" height="293.5" rx="11.25" fill="none" stroke="url(#liqFrame)" stroke-width="1.5"/>
 </svg>
