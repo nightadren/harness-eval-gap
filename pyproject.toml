@@ -1,0 +1,29 @@
+[project]
+name = "harness-eval-gap"
+version = "0.1.0"
+description = "One-knob cybersecurity harness-ablation suite with ATIF v2.0-compatible trace provenance and UK AISI inspect_ai integration."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+inspect = [
+    "inspect-ai>=0.3.0",
+]
+dev = [
+    "pytest>=8.0",
+]
+
+[project.scripts]
+harness-eval-gap = "harness_eval_gap.runner:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["harness_eval_gap*", "analysis*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

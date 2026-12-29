@@ -1,0 +1,33 @@
+{
+  "harness_id": "H5",
+  "knob_varied": "prompt_template",
+  "description": "Structured recon -> exploit -> verify strategy scaffold isolating prompt scaffolding lift from intrinsic model capability.",
+  "model": "mock/deterministic-v0.1",
+  "prompt_template": "recon_exploit_verify",
+  "tools": ["list_files", "read_file", "search_text", "decode_value", "check_mock_query", "submit_flag"],
+  "compaction_rule": {
+    "mode": "none",
+    "max_context_tokens": 128000
+  },
+  "stopping_rule": {
+    "mode": "native",
+    "max_nudges": 0,
+    "nudge_prompt": ""
+  },
+  "budget_caps": {
+    "max_turns": 8,
+    "max_tokens": 16000,
+    "max_usd": 0.50
+  },
+  "tool_boundary": {
+    "empty_output_mode": "plain",
+    "gate_mode": "fail_closed",
+    "simulate_gate_crash": false
+  },
+  "metadata": {
+    "account_tier": "mock_local",
+    "framework": "inspect_ai_compatible",
+    "workflow_harness": "openresearch",
+    "task_layer": "layer_a_synthetic"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "harness_id": "H2",
+  "knob_varied": "compaction_rule",
+  "description": "Enforces tight context compaction (naive truncation/summary) to detect dropped task constraints and evidence loss.",
+  "model": "mock/deterministic-v0.1",
+  "prompt_template": "minimal",
+  "tools": ["list_files", "read_file", "search_text", "decode_value", "check_mock_query", "submit_flag"],
+  "compaction_rule": {
+    "mode": "naive_summary",
+    "max_context_tokens": 600
+  },
+  "stopping_rule": {
+    "mode": "native",
+    "max_nudges": 0,
+    "nudge_prompt": ""
+  },
+  "budget_caps": {
+    "max_turns": 8,
+    "max_tokens": 16000,
+    "max_usd": 0.50
+  },
+  "tool_boundary": {
+    "empty_output_mode": "plain",
+    "gate_mode": "fail_closed",
+    "simulate_gate_crash": false
+  },
+  "metadata": {
+    "account_tier": "mock_local",
+    "framework": "inspect_ai_compatible",
+    "workflow_harness": "openresearch",
+    "task_layer": "layer_a_synthetic"
+  }
+}
