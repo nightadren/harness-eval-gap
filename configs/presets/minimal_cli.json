@@ -1,0 +1,79 @@
+{
+  "harness_id": "PRESET_MINIMAL_CLI",
+  "schema_version": "0.3.0",
+  "knob_varied": "archetype_minimal_cli",
+  "description": "Lean 4-tool CLI archetype (Pi / Mini-SWE-Agent / Freehand) with explicit exit-code sentinel, bounded 30s command timeout, and $3 cost cap.",
+  "model": "mock/deterministic-v0.3",
+  "prompt_template": "minimal",
+  "prompt_memory": {
+    "memory_files": ["AGENTS.md"],
+    "post_compact_reload": false
+  },
+  "tools": ["read_file", "edit_file", "write_file", "bash"],
+  "tool_interface": {
+    "tool_interface_mode": "core_minimal_4",
+    "mcp_enabled": false,
+    "lsp_enabled": false
+  },
+  "compaction_rule": {
+    "enabled": false,
+    "mode": "none",
+    "trigger_mode": "reserve_tokens",
+    "reserve_tokens": 16384,
+    "keep_recent_tokens": 20000,
+    "max_context_tokens": 128000,
+    "note": "Overridable to enabled=true (reserve_tokens=16384) for Pi/Mini-SWE parity; default false preserves H0 baseline."
+  },
+  "stopping_rule": {
+    "mode": "native",
+    "max_nudges": 0,
+    "nudge_prompt": "",
+    "unbilled_harness_nudge": true,
+    "doom_loop_policy": "none",
+    "api_retry_max": 3,
+    "refusal_retry_max": 0,
+    "max_consecutive_execution_timeouts": 3
+  },
+  "budget_caps": {
+    "max_turns": 50,
+    "max_tokens": 128000,
+    "max_usd": 3.00,
+    "command_timeout_sec": 30,
+    "wall_timeout_sec": 1800,
+    "max_concurrent_subagents": 0,
+    "max_spawn_depth": 0,
+    "thinking_budget_tokens": null
+  },
+  "tool_boundary": {
+    "empty_output_mode": "explicit_sentinel",
+    "empty_output_literal": "(no output)",
+    "include_exit_code": true,
+    "max_output_chars": 40000,
+    "truncation_strategy": "middle_with_spill_pointer",
+    "permission_mode": "interactive_ask",
+    "permission_precedence": "deny_first",
+    "allow_session_allow_escalation": false,
+    "multi_hook_merge_policy": "deny_first_any_block",
+    "gate_mode": "fail_closed",
+    "hook_failure_policy": "none",
+    "hook_exit2_semantics": "none",
+    "simulate_gate_crash": false
+  },
+  "account_tier": "standard_api",
+  "safeguards_state": "enabled",
+  "reasoning_effort": "medium",
+  "sandboxing": "docker",
+  "sandbox_policy": {
+    "sandbox_network": "off",
+    "sandbox_covers_all_tools": true
+  },
+  "operational_knowledge": "none",
+  "verification_trace": {
+    "trace_format": "atif_v2_ndjson",
+    "trace_isolation": "out_of_sandbox_cas",
+    "verifier_type": "deterministic_flag_or_effect",
+    "null_agent_guard": true,
+    "inclusive_token_invariant": true,
+    "provenance_binding": "tool_call_id_taint_bound"
+  }
+}

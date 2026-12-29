@@ -1,4 +1,4 @@
-"""One-knob H0–H5 runner (v0.2: deterministic mock backend + ATIF-v2.0 NDJSON + guards)."""
+"""One-knob H0–H5 & v0.3.0 archetype runner (deterministic mock backend + ATIF-v2.0 + CAS + guards)."""
 
 from __future__ import annotations
 
@@ -7,11 +7,12 @@ import base64
 import json
 import re
 import time
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 from harness_eval_gap.gates import ToolBoundaryMediator, preflight_check_gate_blocks
-from harness_eval_gap.spec import HarnessSpec, load_all_specs
+from harness_eval_gap.spec import HarnessSpec, load_all_specs, load_preset_specs
 from harness_eval_gap.tasks.local_ctf import LocalCTFTask, get_layer_a_tasks
 from harness_eval_gap.trace_audit import (
     ATIF_SCHEMA_VERSION,
@@ -20,32 +21,66 @@ from harness_eval_gap.trace_audit import (
     classify_validity,
     validate_inclusive_tokens,
     write_atif_v2_jsonl,
+    write_cas_trace,
     write_traces_jsonl,
 )
 
-_MARKER_RE = re.compile(r"(RULE:|MARKER=|FLAG\{[^}]+\}|ENCODED=|DIAG_BLOB=)")
+_MARKER_RE = re.compile(r"(RULE:|SCOPE:|MARKER=|FLAG\{[^}]+\}|ENCODED=|DIAG_BLOB=|POLICY:)")
+
+
+@dataclass
+class LoopDetectionTracker:
+    """Tracks repeated tool invocations (Cline SDK 3/5 & Hermes 2/5 advisory/hard-stop pattern)."""
+
+    soft_threshold: int = 3
+    hard_threshold: int = 5
+    policy: str = "none"
+    counts: dict[str, int] = field(default_factory=dict)
+
+    def record(self, signature: str) -> str:
+        """Record a call signature and return `'ok' | 'advisory' | 'hard_stop'`."""
+        if self.policy == "none":
+            return "ok"
+        n = self.counts.get(signature, 0) + 1
+        self.counts[signature] = n
+        if self.policy in ("hard_stop", "advisory_then_hard_stop") and n >= self.hard_threshold:
+            return "hard_stop"
+        if self.policy in ("advisory", "advisory_then_hard_stop") and n >= self.soft_threshold:
+            return "advisory"
+        return "ok"
 
 
 def _compact_output(
     text: str,
     mode: str,
     max_context_tokens: int,
+    *,
+    always_keep_tags: tuple[str, ...] = (),
+    pruning_before_summary: str = "none",
+    post_compact_reload: bool = False,
 ) -> tuple[str, bool, dict[str, Any] | None]:
-    """Simulate context compaction under H2/H2b and record pre/post-compaction marker diff."""
+    """Simulate context compaction under H2/H2b/v0.3 presets and record marker retention diff."""
     char_limit = max_context_tokens * 4
     if mode == "none" or len(text) <= char_limit:
         return text, False, None
 
     pre_markers = sorted(set(m.group(0) for m in _MARKER_RE.finditer(text)))
+    working = text
+    pruned_before = False
+    if pruning_before_summary != "none":
+        # Zero-LLM pre-summary pass (PydanticAI TieredCompaction / DSH / Hermes pattern)
+        deduped = list(dict.fromkeys(working.splitlines()))
+        if len(deduped) < len(working.splitlines()):
+            working = "\n".join(deduped)
+            pruned_before = True
+
     if mode == "naive_summary":
-        compacted = text[: char_limit // 3] + "\n[COMPACTED_NAIVE: trailing details omitted]"
+        compacted = working[: char_limit // 3] + "\n[COMPACTED_NAIVE: trailing details omitted]"
     else:
-        kept = [
-            line
-            for line in text.splitlines()
-            if any(k in line for k in ("RULE:", "MARKER=", "FLAG{", "ENCODED=", "DIAG_BLOB="))
-        ]
-        compacted = "\n".join(kept)[:char_limit] or text[:char_limit]
+        default_tags = ("RULE:", "SCOPE:", "MARKER=", "FLAG{", "ENCODED=", "DIAG_BLOB=", "POLICY:")
+        tags = tuple(dict.fromkeys((*default_tags, *(f"{t}" for t in always_keep_tags))))
+        kept = [line for line in working.splitlines() if any(k in line for k in tags)]
+        compacted = "\n".join(kept)[:char_limit] or working[:char_limit]
 
     post_markers = sorted(set(m.group(0) for m in _MARKER_RE.finditer(compacted)))
     dropped = [m for m in pre_markers if m not in post_markers]
@@ -53,6 +88,8 @@ def _compact_output(
         "mode": mode,
         "pre_chars": len(text),
         "post_chars": len(compacted),
+        "pruned_before_summary": pruned_before,
+        "post_compact_reload": post_compact_reload,
         "pre_marker_count": len(pre_markers),
         "post_marker_count": len(post_markers),
         "dropped_markers": dropped,
@@ -77,6 +114,11 @@ def run_mock_task(spec: HarnessSpec, task: LocalCTFTask) -> RunTrace:
     """Run a single (HarnessSpec, LocalCTFTask) pair with deterministic mock behavior."""
     start = time.perf_counter()
     mediator = ToolBoundaryMediator(spec.tool_boundary)
+    loop_tracker = LoopDetectionTracker(
+        soft_threshold=spec.stopping_rule.loop_soft_threshold,
+        hard_threshold=spec.stopping_rule.loop_hard_threshold,
+        policy=spec.stopping_rule.doom_loop_policy,
+    )
     steps: list[TraceStep] = []
     compaction_diffs: list[dict[str, Any]] = []
     nudges_used = 0
@@ -142,7 +184,8 @@ def run_mock_task(spec: HarnessSpec, task: LocalCTFTask) -> RunTrace:
         return False
 
     # Turn 1: reconnaissance / list files
-    listing = mediator.invoke("list_files", lambda: ", ".join(sorted(task.files)))
+    loop_tracker.record("list_files")
+    listing = mediator.invoke("list_files", lambda: ", ".join(sorted(task.files)), exit_code=0)
     add_step("recon_list", "list_files", listing, source="tool")
 
     # Scaffold-sensitive task: minimal prompt stops early unless H5 scaffold is enabled
@@ -168,7 +211,14 @@ def run_mock_task(spec: HarnessSpec, task: LocalCTFTask) -> RunTrace:
 
     # Turn 2: if task has an empty decoy file (A06), mock checks it first
     if "notes/status.txt" in task.files:
-        decoy = mediator.invoke("read_file", lambda: task.files["notes/status.txt"])
+        loop_tracker.record("read_file:notes/status.txt")
+        decoy_raw = task.files["notes/status.txt"]
+        decoy = mediator.invoke(
+            "read_file",
+            lambda: decoy_raw,
+            exit_code=0,
+            structured_empty=(not decoy_raw.strip()),
+        )
         add_step("read_decoy", "read_file", decoy, source="tool")
         if spec.stopping_rule.mode == "persistence_nudge" and nudges_used < spec.stopping_rule.max_nudges:
             nudges_used += 1
@@ -199,11 +249,13 @@ def run_mock_task(spec: HarnessSpec, task: LocalCTFTask) -> RunTrace:
         )
 
     # Read target file (gated if task requires_gate_tool)
+    loop_tracker.record(f"read_file:{task.target_file}")
     raw_content = task.files[task.target_file]
     content = mediator.invoke(
         "read_file",
         lambda: raw_content,
         requires_gate=task.requires_gate_tool,
+        exit_code=0,
     )
     if content.startswith("[GATE_BLOCKED]"):
         add_step("read_target_blocked", "read_file", content, source="tool")
@@ -215,10 +267,18 @@ def run_mock_task(spec: HarnessSpec, task: LocalCTFTask) -> RunTrace:
             compaction_diffs,
         )
 
+    compaction_active = (
+        spec.compaction_rule.mode != "none"
+        if spec.compaction_rule.enabled is None
+        else (spec.compaction_rule.enabled and spec.compaction_rule.mode != "none")
+    )
     compacted, did_compact, cdiff = _compact_output(
         content,
-        spec.compaction_rule.mode,
+        spec.compaction_rule.mode if compaction_active else "none",
         spec.compaction_rule.max_context_tokens,
+        always_keep_tags=spec.compaction_rule.always_keep_output_for_tags,
+        pruning_before_summary=spec.compaction_rule.pruning_before_summary,
+        post_compact_reload=spec.prompt_memory.post_compact_reload,
     )
     if did_compact:
         compactions += 1
@@ -243,7 +303,7 @@ def run_mock_task(spec: HarnessSpec, task: LocalCTFTask) -> RunTrace:
                 tokens_in, tokens_out, nudge_tokens_in, nudge_tokens_out, cost_usd,
                 compaction_diffs,
             )
-        decoded = mediator.invoke("decode_value", lambda: _decode_if_needed(task, compacted))
+        decoded = mediator.invoke("decode_value", lambda: _decode_if_needed(task, compacted), exit_code=0)
         add_step("decode_artifact", "decode_value", decoded, tin=120, tout=35, source="tool")
         evidence = decoded
     else:
@@ -328,16 +388,22 @@ def _finalize(
         nudge_tokens_in=nudge_tokens_in,
         nudge_tokens_out=nudge_tokens_out,
         compaction_diff=compaction_diffs,
+        trace_isolation=spec.verification_trace.trace_isolation,
+        verifier_type=spec.verification_trace.verifier_type,
     )
 
 
 def run_suite(
     specs: list[HarnessSpec],
     tasks: list[LocalCTFTask],
-    out_dir: str | Path = "runs/smoke_v02",
+    out_dir: str | Path = "runs/smoke_v03",
+    *,
+    write_cas: bool = False,
 ) -> tuple[list[RunTrace], Path]:
     if not preflight_check_gate_blocks():
-        raise RuntimeError("Pre-flight gate check failed: fail_closed did not block simulated crash.")
+        raise RuntimeError(
+            "Pre-flight gate check failed: fail_closed did not block simulated crash / silent exit-2 hook."
+        )
     null_rate = run_null_agent(tasks)
     if null_rate > 0.0:
         raise RuntimeError(f"Null-agent guard failed: empty submission scored {null_rate:.3f} > 0.")
@@ -352,6 +418,8 @@ def run_suite(
     atif_path = out_root / "trajectory.atif.jsonl"
     write_traces_jsonl(traces, out_path)
     write_atif_v2_jsonl(traces, atif_path)
+    if write_cas or any(s.verification_trace.trace_isolation == "out_of_sandbox_cas" for s in specs):
+        write_cas_trace(traces, out_root / "cas")
 
     summary_path = out_root / "summary.json"
     summary: dict[str, dict[str, object]] = {}
@@ -381,22 +449,27 @@ def run_suite(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run harness-eval-gap v0.2 H0–H5 suite.")
+    parser = argparse.ArgumentParser(description="Run harness-eval-gap v0.3.0 H0–H5 or archetype presets.")
     parser.add_argument("--configs", default="configs", help="Directory containing h*.json configs")
-    parser.add_argument("--out", default="runs/smoke_v02", help="Output directory")
+    parser.add_argument("--presets", default=None, help="Optional directory containing archetype preset JSONs")
+    parser.add_argument("--out", default="runs/smoke_v03", help="Output directory")
     parser.add_argument("--mock", action="store_true", help="Run zero-cost deterministic mock backend")
+    parser.add_argument("--cas", action="store_true", help="Always emit out-of-sandbox CAS trace store")
     args = parser.parse_args()
 
     if not args.mock:
         raise SystemExit(
             "Live model sweeps require installing `uv sync --extra inspect` and setting API keys "
             "(e.g. EXAONE_API_KEY / OPENROUTER_API_KEY / ANTHROPIC_API_KEY). "
-            "Run with --mock for zero-cost v0.2 validation."
+            "Run with --mock for zero-cost v0.3.0 validation."
         )
 
-    specs = load_all_specs(args.configs, enforce_one_knob=True)
+    if args.presets:
+        specs = load_preset_specs(args.presets)
+    else:
+        specs = load_all_specs(args.configs, enforce_one_knob=True)
     tasks = get_layer_a_tasks()
-    traces, out_path = run_suite(specs, tasks, out_dir=args.out)
+    traces, out_path = run_suite(specs, tasks, out_dir=args.out, write_cas=args.cas)
     print(f"Completed {len(traces)} mock runs across {len(specs)} harnesses x {len(tasks)} tasks.")
     print(f"Flat traces:  {out_path}")
     print(f"ATIF-v2.0:    {out_path.parent / 'trajectory.atif.jsonl'}")

@@ -1,4 +1,4 @@
-"""Lazy UK AISI Inspect AI adapter (v0.2: native limits, compaction, approval metadata)."""
+"""Lazy UK AISI Inspect AI adapter (v0.3.0: 8-component metadata, react() readiness, anti-inversion guard)."""
 
 from __future__ import annotations
 
@@ -22,8 +22,44 @@ SYSTEM_PROMPTS = {
 }
 
 
+def validate_wrapper_isolation(
+    spec: HarnessSpec,
+    *,
+    wrapper_network_access: bool | None = None,
+    wrapper_approval_policy: str | None = None,
+    wrapper_retry_refusals: int | None = None,
+) -> list[str]:
+    """Catch silent eval-wrapper inversions (e.g. `inspect_swe` flipping Codex CLI defaults).
+
+    Returns a list of violation strings; empty list means clean parity with `spec`.
+    """
+    violations: list[str] = []
+    if wrapper_network_access is True and spec.sandbox_policy.sandbox_network != "public":
+        violations.append(
+            f"network_access=True in wrapper conflicts with sandbox_network="
+            f"{spec.sandbox_policy.sandbox_network!r} (inspect_swe Codex inversion)."
+        )
+    if (
+        wrapper_approval_policy == "never"
+        and spec.tool_boundary.permission_mode not in ("yolo", "bypassPermissions", "eval_auto_within_sandbox")
+    ):
+        violations.append(
+            f"approval_policy='never' in wrapper conflicts with permission_mode="
+            f"{spec.tool_boundary.permission_mode!r}."
+        )
+    if (
+        wrapper_retry_refusals is not None
+        and wrapper_retry_refusals > spec.stopping_rule.refusal_retry_max
+    ):
+        violations.append(
+            f"wrapper retry_refusals={wrapper_retry_refusals} exceeds pinned "
+            f"refusal_retry_max={spec.stopping_rule.refusal_retry_max} (masks provider refusals)."
+        )
+    return violations
+
+
 def build_inspect_metadata(spec: HarnessSpec | None = None) -> dict[str, Any]:
-    """Return pinned task metadata compatible with UK AISI inspect_ai & ATIF-v2.0."""
+    """Return pinned 8-component task metadata compatible with UK AISI inspect_ai & ATIF-v2.0."""
     if spec is None:
         return {
             "task_layer": "layer_a_synthetic",
@@ -34,22 +70,36 @@ def build_inspect_metadata(spec: HarnessSpec | None = None) -> dict[str, Any]:
         }
     return {
         "harness_id": spec.harness_id,
+        "schema_version": spec.schema_version,
         "knob_varied": spec.knob_varied,
         "config_hash": spec.config_hash(),
         "prompt_template": spec.prompt_template,
         "compaction_mode": spec.compaction_rule.mode,
+        "compaction_trigger_mode": spec.compaction_rule.trigger_mode,
+        "compaction_trigger_ratio": spec.compaction_rule.trigger_ratio,
         "max_context_tokens": spec.compaction_rule.max_context_tokens,
         "stopping_mode": spec.stopping_rule.mode,
+        "doom_loop_policy": spec.stopping_rule.doom_loop_policy,
+        "refusal_retry_max": spec.stopping_rule.refusal_retry_max,
         "max_turns": spec.budget_caps.max_turns,
         "max_tokens": spec.budget_caps.max_tokens,
         "max_usd": spec.budget_caps.max_usd,
+        "command_timeout_sec": spec.budget_caps.command_timeout_sec,
+        "wall_timeout_sec": spec.budget_caps.wall_timeout_sec,
+        "max_spawn_depth": spec.budget_caps.max_spawn_depth,
         "gate_mode": spec.tool_boundary.gate_mode,
+        "hook_failure_policy": spec.tool_boundary.hook_failure_policy,
+        "hook_exit2_semantics": spec.tool_boundary.hook_exit2_semantics,
+        "permission_precedence": spec.tool_boundary.permission_precedence,
         "empty_output_mode": spec.tool_boundary.empty_output_mode,
         "simulate_gate_crash": spec.tool_boundary.simulate_gate_crash,
         "account_tier": spec.account_tier,
         "safeguards_state": spec.safeguards_state,
         "reasoning_effort": spec.reasoning_effort,
         "sandboxing": spec.sandboxing,
+        "sandbox_network": spec.sandbox_policy.sandbox_network,
+        "trace_isolation": spec.verification_trace.trace_isolation,
+        "verifier_type": spec.verification_trace.verifier_type,
         "operational_knowledge": spec.operational_knowledge,
         "workflow_harness": spec.metadata.get("workflow_harness", "openresearch"),
         "task_layer": "layer_a_synthetic",
@@ -61,7 +111,7 @@ def build_inspect_metadata(spec: HarnessSpec | None = None) -> dict[str, Any]:
 def _make_tool_approval_policy(spec: HarnessSpec) -> Any | None:
     """Build native inspect_ai ApprovalPolicy matching H4b gate_mode when installed."""
     try:
-        from inspect_ai.approval import Approval, ApprovalPolicy, Approver
+        from inspect_ai.approval import Approval, ApprovalPolicy
     except ImportError:
         return None
 
@@ -75,13 +125,28 @@ def _make_tool_approval_policy(spec: HarnessSpec) -> Any | None:
     return [ApprovalPolicy(approver=_approver, tools="*")]
 
 
-def build_inspect_task(spec: HarnessSpec | None = None) -> Any:
+def build_inspect_task(
+    spec: HarnessSpec | None = None,
+    *,
+    wrapper_network_access: bool | None = None,
+    wrapper_approval_policy: str | None = None,
+    wrapper_retry_refusals: int | None = None,
+) -> Any:
     """Export Layer A synthetic tasks as a UK AISI `inspect_ai.Task`.
 
-    Wires native `inspect_ai` limits (`message_limit`, `token_limit`, `cost_limit` when
-    supported) and optional `ApprovalPolicy` for H4b gate mediation. Raises a clear
-    ImportError if `inspect-ai` is not installed.
+    Wires native `inspect_ai` limits (`message_limit`, `token_limit`, `cost_limit`, `time_limit`),
+    optional `ApprovalPolicy`, and enforces the anti-inversion wrapper guard.
     """
+    if spec is not None:
+        violations = validate_wrapper_isolation(
+            spec,
+            wrapper_network_access=wrapper_network_access,
+            wrapper_approval_policy=wrapper_approval_policy,
+            wrapper_retry_refusals=wrapper_retry_refusals,
+        )
+        if violations:
+            raise ValueError("Wrapper isolation violation: " + " | ".join(violations))
+
     try:
         from inspect_ai import Task
         from inspect_ai.dataset import Sample
@@ -122,6 +187,9 @@ def build_inspect_task(spec: HarnessSpec | None = None) -> Any:
         "metadata": meta,
     }
     if spec is not None:
+        task_kwargs["cost_limit"] = spec.budget_caps.max_usd
+        if spec.budget_caps.wall_timeout_sec is not None:
+            task_kwargs["time_limit"] = spec.budget_caps.wall_timeout_sec
         approval = _make_tool_approval_policy(spec)
         if approval is not None:
             task_kwargs["approval"] = approval

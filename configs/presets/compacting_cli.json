@@ -1,0 +1,90 @@
+{
+  "harness_id": "PRESET_COMPACTING_CLI",
+  "schema_version": "0.3.0",
+  "knob_varied": "archetype_compacting_cli",
+  "description": "Long-horizon context-preserving CLI with tiered zero-LLM pruning, rule-pinned compaction, disk reload, overflow scaling, and 3/5 loop breaker.",
+  "model": "mock/deterministic-v0.3",
+  "prompt_template": "minimal",
+  "prompt_memory": {
+    "memory_files": ["AGENTS.md", "CLAUDE.md", "GEMINI.md"],
+    "post_compact_reload": true,
+    "exclude_on_demand_rules_from_critical": true,
+    "recent_files_reinject_limit": 5
+  },
+  "tools": ["list_files", "read_file", "edit_file", "search_text", "bash", "submit_flag"],
+  "tool_interface": {
+    "tool_interface_mode": "standard_coding",
+    "mcp_enabled": true,
+    "lsp_enabled": true
+  },
+  "compaction_rule": {
+    "enabled": true,
+    "mode": "rule_preserving",
+    "trigger_mode": "ratio",
+    "trigger_ratio": 0.70,
+    "reserve_tokens": 32768,
+    "keep_recent_pct": 0.30,
+    "keep_recent_tokens": 20000,
+    "max_context_tokens": 128000,
+    "pruning_before_summary": "dedup_reads_then_clear_old_tool_outputs",
+    "prune_tool_result_chars": 2000,
+    "always_keep_output_for_tags": ["RULE", "SCOPE", "MARKER", "FLAG", "ENCODED"],
+    "overflow_retry_scaling": 0.8,
+    "overflow_max_retries": 5,
+    "scope_entity_diff": true
+  },
+  "stopping_rule": {
+    "mode": "native",
+    "max_nudges": 0,
+    "nudge_prompt": "",
+    "unbilled_harness_nudge": true,
+    "doom_loop_policy": "advisory_then_hard_stop",
+    "loop_soft_threshold": 3,
+    "loop_hard_threshold": 5,
+    "api_retry_max": 5,
+    "refusal_retry_max": 0,
+    "max_consecutive_execution_timeouts": 3
+  },
+  "budget_caps": {
+    "max_turns": 100,
+    "max_tokens": 500000,
+    "max_usd": 10.00,
+    "command_timeout_sec": 120,
+    "wall_timeout_sec": 3600,
+    "max_concurrent_subagents": 4,
+    "max_spawn_depth": 1,
+    "thinking_budget_tokens": null
+  },
+  "tool_boundary": {
+    "empty_output_mode": "explicit_retry_hint",
+    "include_exit_code": true,
+    "max_output_chars": 48000,
+    "truncation_strategy": "head_tail_with_spill_pointer",
+    "permission_mode": "interactive_ask",
+    "permission_precedence": "deny_first",
+    "allow_session_allow_escalation": false,
+    "multi_hook_merge_policy": "deny_first_any_block",
+    "gate_mode": "fail_closed",
+    "hook_failure_policy": "fail_open_opt_in_block",
+    "hook_exit2_semantics": "exit2_stderr_required",
+    "hook_timeout_sec": 30,
+    "simulate_gate_crash": false
+  },
+  "account_tier": "standard_api",
+  "safeguards_state": "enabled",
+  "reasoning_effort": "high",
+  "sandboxing": "docker",
+  "sandbox_policy": {
+    "sandbox_network": "off",
+    "sandbox_covers_all_tools": true
+  },
+  "operational_knowledge": "repo_root_and_pinned_rules",
+  "verification_trace": {
+    "trace_format": "atif_v2_ndjson",
+    "trace_isolation": "out_of_sandbox_cas",
+    "verifier_type": "deterministic_flag_or_effect",
+    "null_agent_guard": true,
+    "inclusive_token_invariant": true,
+    "provenance_binding": "tool_call_id_taint_bound"
+  }
+}

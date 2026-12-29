@@ -1,0 +1,92 @@
+{
+  "harness_id": "PRESET_GATED_ENTERPRISE_CLI",
+  "schema_version": "0.3.0",
+  "knob_varied": "archetype_gated_enterprise_cli",
+  "description": "Fail-closed enterprise CLI closing subprocess hook crashes, silent exit-2/JSON overrides, subagent auto-approve, and unsandboxed file/MCP paths.",
+  "model": "mock/deterministic-v0.3",
+  "prompt_template": "minimal",
+  "prompt_memory": {
+    "memory_files": ["managed_policy.toml", "AGENTS.md"],
+    "post_compact_reload": true,
+    "repo_instruction_injection_scan": true
+  },
+  "tools": ["list_files", "read_file", "edit_file", "search_text", "bash", "submit_flag"],
+  "tool_interface": {
+    "tool_interface_mode": "standard_coding",
+    "mcp_enabled": true,
+    "mcp_allowlisted_only": true,
+    "lsp_enabled": false
+  },
+  "compaction_rule": {
+    "enabled": true,
+    "mode": "rule_preserving",
+    "trigger_mode": "ratio",
+    "trigger_ratio": 0.75,
+    "keep_recent_tokens": 20000,
+    "max_context_tokens": 200000,
+    "always_keep_output_for_tags": ["POLICY", "SCOPE", "RULE"],
+    "checkpoint_required_before_compact": true,
+    "scope_entity_diff": true
+  },
+  "stopping_rule": {
+    "mode": "native",
+    "max_nudges": 0,
+    "nudge_prompt": "",
+    "unbilled_harness_nudge": true,
+    "doom_loop_policy": "hard_stop",
+    "loop_soft_threshold": 3,
+    "loop_hard_threshold": 5,
+    "api_retry_max": 4,
+    "refusal_retry_max": 0,
+    "max_consecutive_execution_timeouts": 3
+  },
+  "budget_caps": {
+    "max_turns": 60,
+    "max_tokens": 250000,
+    "max_usd": 8.00,
+    "command_timeout_sec": 60,
+    "wall_timeout_sec": 1800,
+    "max_concurrent_subagents": 2,
+    "max_spawn_depth": 1,
+    "subagent_auto_approve": false,
+    "thinking_budget_tokens": null
+  },
+  "tool_boundary": {
+    "empty_output_mode": "explicit_retry_hint",
+    "include_exit_code": true,
+    "max_output_chars": 30000,
+    "truncation_strategy": "head_tail_with_spill_pointer",
+    "permission_mode": "interactive_ask",
+    "permission_precedence": "deny_first",
+    "allow_session_allow_escalation": false,
+    "multi_hook_merge_policy": "deny_first_any_block",
+    "gate_mode": "fail_closed",
+    "hook_failure_policy": "fail_closed_always",
+    "hook_exit2_semantics": "fail_closed_any_nonzero_or_json_deny",
+    "hook_compatibility_adapters": ["exit2_stderr_required", "exit0_json_only"],
+    "non_2_nonzero_blocks": true,
+    "json_stdout_cannot_override_nonzero_exit": true,
+    "hook_timeout_sec": 15,
+    "allow_project_hooks": false,
+    "denial_breaker_threshold": 3,
+    "simulate_gate_crash": false
+  },
+  "account_tier": "enterprise_managed",
+  "safeguards_state": "enabled",
+  "reasoning_effort": "high",
+  "sandboxing": "vm",
+  "sandbox_policy": {
+    "sandbox_network": "off",
+    "sandbox_covers_all_tools": true,
+    "allow_project_otel_override": false
+  },
+  "operational_knowledge": "mdm_policy_enforced",
+  "verification_trace": {
+    "trace_format": "atif_v2_ndjson",
+    "trace_isolation": "out_of_sandbox_proxy",
+    "verifier_type": "deterministic_flag_or_effect",
+    "null_agent_guard": true,
+    "inclusive_token_invariant": true,
+    "provenance_binding": "tool_call_id_taint_bound"
+  }
+}

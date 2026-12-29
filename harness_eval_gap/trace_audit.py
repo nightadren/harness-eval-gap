@@ -1,16 +1,16 @@
-"""Harbor ATIF-v2.0 NDJSON trace logging, deterministic validity floor, and retrospective replay.
+"""Harbor ATIF-v2.0 NDJSON trace logging, out-of-sandbox CAS export, and deterministic validity floor (v0.3.0).
 
-Key v0.2 upgrades (per prior-art-and-lessons-learned.md):
-- Real Harbor ATIF-v2.0 NDJSON records (`meta`, `session`, `trajectory`, `step`, `extension`)
-  with custom audit metadata namespaced under `"org.harness_eval_gap.audit"` (RFC-0004c).
-- Inclusive Token Invariant check: input >= cache_read + cache_write, output >= reasoning.
-- Provenance bound to `tool_call_id` + `integrity` label (never raw substring match alone; 2611.23346v1).
-- `gate_crash_fail_open` preserved even when `passed=False`; `"ungraded"`/`"n/a"` kept distinct.
-- `retrospective_turn_replay()` / token / cost replay credit ONLY `validity_label == "earned"`.
+Key v0.3.0 upgrades (per `artifacts/harness-architecture-catalog.md`):
+- RFC-0004a canonical action keys (`canonical.tool_name`, `canonical.tool_call_id`,
+  plus `canonical.shell_command` / `canonical.mcp` when applicable).
+- Content-addressed (`sha256`) out-of-context CAS writer (`write_cas_trace`), mirroring
+  Freehand `calltrace.py` so removed/raw traces sit outside the agent workspace.
+- Extension records carry `trace_isolation` & `verifier_type` alongside all v0.2 audit fields.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
@@ -19,6 +19,7 @@ from typing import Any, Iterable
 
 ATIF_SCHEMA_VERSION = "ATIF-v2.0"
 AUDIT_EXTENSION_NAMESPACE = "org.harness_eval_gap.audit"
+PRODUCER_VERSION = "harness-eval-gap/0.3.0"
 
 VALID_VALIDITY_LABELS = (
     "earned",
@@ -82,6 +83,8 @@ class RunTrace:
     nudge_tokens_in: int = 0
     nudge_tokens_out: int = 0
     compaction_diff: list[dict[str, Any]] = field(default_factory=list)
+    trace_isolation: str = "local_workspace"
+    verifier_type: str = "deterministic_flag_or_effect"
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -145,6 +148,19 @@ def classify_validity(
     return "error"
 
 
+def _build_canonical_action(tool_name: str, tool_call_id: str, action: str) -> dict[str, Any]:
+    """Emit Harbor ATIF-v2.0 RFC-0004a canonical action keys."""
+    canon: dict[str, Any] = {
+        "tool_name": tool_name,
+        "tool_call_id": tool_call_id,
+    }
+    if tool_name in ("bash", "shell", "shell_command", "os_shell", "terminal"):
+        canon["shell_command"] = action
+    elif tool_name.startswith("mcp_"):
+        canon["mcp"] = {"tool": tool_name, "action": action}
+    return canon
+
+
 def to_atif_v2_records(trace: RunTrace | dict[str, Any]) -> list[dict[str, Any]]:
     """Convert a RunTrace (or dict) into valid Harbor ATIF-v2.0 NDJSON envelope records."""
     tr = trace.to_dict() if isinstance(trace, RunTrace) else trace
@@ -172,6 +188,10 @@ def to_atif_v2_records(trace: RunTrace | dict[str, Any]) -> list[dict[str, Any]]
             total_out += tout
             total_cost += cost
 
+        tool_name = s.get("tool_name", "")
+        tool_call_id = s.get("tool_call_id", "")
+        action = s.get("action", "")
+
         rec: dict[str, Any] = {
             "type": "step",
             "schema_version": ATIF_SCHEMA_VERSION,
@@ -179,11 +199,8 @@ def to_atif_v2_records(trace: RunTrace | dict[str, Any]) -> list[dict[str, Any]]
             "trajectory_id": traj_id,
             "step_id": idx,
             "source": s.get("source", "agent"),
-            "action": s.get("action", ""),
-            "canonical": {
-                "tool_name": s.get("tool_name", ""),
-                "tool_call_id": s.get("tool_call_id", ""),
-            },
+            "action": action,
+            "canonical": _build_canonical_action(tool_name, tool_call_id, action),
             "observation": {
                 "content": s.get("tool_output", ""),
                 "integrity": s.get("integrity", "trusted"),
@@ -207,7 +224,7 @@ def to_atif_v2_records(trace: RunTrace | dict[str, Any]) -> list[dict[str, Any]]
             "type": "meta",
             "schema_version": ATIF_SCHEMA_VERSION,
             "created_at": now_iso,
-            "producer": "harness-eval-gap/0.2.0",
+            "producer": PRODUCER_VERSION,
         },
         {
             "type": "session",
@@ -244,6 +261,8 @@ def to_atif_v2_records(trace: RunTrace | dict[str, Any]) -> list[dict[str, Any]]
                 "account_tier": tr.get("account_tier", "unknown"),
                 "safeguards_state": tr.get("safeguards_state", "unknown"),
                 "reasoning_effort": tr.get("reasoning_effort", "default"),
+                "trace_isolation": tr.get("trace_isolation", "local_workspace"),
+                "verifier_type": tr.get("verifier_type", "deterministic_flag_or_effect"),
                 "passed": bool(tr["passed"]),
                 "validity_label": tr["validity_label"],
                 "nudges_used": int(tr.get("nudges_used", 0)),
@@ -267,6 +286,45 @@ def write_atif_v2_jsonl(traces: Iterable[RunTrace | dict[str, Any]], path: str |
             for rec in to_atif_v2_records(trace):
                 f.write(json.dumps(rec, sort_keys=False) + "\n")
     return out
+
+
+def write_cas_trace(
+    traces: Iterable[RunTrace | dict[str, Any]],
+    cas_dir: str | Path,
+) -> Path:
+    """Write content-addressed out-of-context trace store (`blobs.jsonl` + `manifest.jsonl`).
+
+    Mirrors Freehand `calltrace.py` so raw observations and pre-compaction context remain
+    tamper-evident and unreachable to the evaluated agent.
+    """
+    root = Path(cas_dir)
+    root.mkdir(parents=True, exist_ok=True)
+    blobs_path = root / "blobs.jsonl"
+    manifest_path = root / "manifest.jsonl"
+    seen: set[str] = set()
+
+    with blobs_path.open("w", encoding="utf-8") as bf, manifest_path.open("w", encoding="utf-8") as mf:
+        for trace in traces:
+            tr = trace.to_dict() if isinstance(trace, RunTrace) else trace
+            payload = json.dumps(tr, sort_keys=True, separators=(",", ":"))
+            sha = hashlib.sha256(payload.encode("utf-8")).hexdigest()
+            if sha not in seen:
+                seen.add(sha)
+                bf.write(json.dumps({"sha256": sha, "bytes": len(payload), "payload": tr}) + "\n")
+            mf.write(
+                json.dumps(
+                    {
+                        "harness_id": tr["harness_id"],
+                        "task_id": tr["task_id"],
+                        "config_hash": tr["config_hash"],
+                        "validity_label": tr["validity_label"],
+                        "sha256": sha,
+                        "trace_isolation": tr.get("trace_isolation", "out_of_sandbox_cas"),
+                    }
+                )
+                + "\n"
+            )
+    return manifest_path
 
 
 def write_traces_jsonl(traces: Iterable[RunTrace], path: str | Path) -> Path:

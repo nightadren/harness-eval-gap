@@ -1,30 +1,31 @@
-# `harness-eval-gap` (`v0.2.0`)
+# `harness-eval-gap` (`v0.3.0`)
 
-One-knob cybersecurity agent harness-ablation suite with **Harbor `ATIF-v2.0` NDJSON** trace provenance, a mandatory deterministic **trace-validity floor**, and **UK AISI `inspect_ai`** integration.
+One-knob cybersecurity agent harness-ablation suite with **Harbor `ATIF-v2.0` NDJSON** trace provenance, **4 validated real-world archetype presets** anchored on our 28-harness primary-source catalog, a deterministic **trace-validity floor**, and **UK AISI `inspect_ai`** anti-inversion guards.
 
 > **Research Question:** When we hold an AI model fixed and flip **strictly one harness knob at a time** on synthetic offensive cybersecurity tasks, how much does measured capability, cost, and safety behavior swing—and which artifacts (`lucky_pass`, `gate_crash_fail_open`, `premature_stop`, `budget_cap`, `refusal`, `ungraded`) distort single-number leaderboard reporting?
 
-## What Changed in `v0.2.0`
-- **Strict single-knob enforcement (`harness_eval_gap/spec.py`):** `load_all_specs(enforce_one_knob=True)` rejects multi-group edits and bundled `tool_boundary` changes vs. `H0`.
-  - Split `H4` into **`H4a`** (`empty_output_mode: "explicit_retry_hint"`) and **`H4b`** (`gate_mode: "fail_open", simulate_gate_crash: true`).
-  - Added **`H2b`** (`compaction_rule.mode: "rule_preserving"`) alongside **`H2`** (`naive_summary`).
-  - Isolated **`H3`** to `budget_caps.max_turns: 3` (keeping `max_tokens`/`max_usd` identical to `H0`).
-  - Added typed `account_tier`, `safeguards_state`, `reasoning_effort`, `sandboxing`, `operational_knowledge`, and `mutation_log` fields (aligned with `2610.40917v1`).
-- **Real Harbor `ATIF-v2.0` NDJSON export (`harness_eval_gap/trace_audit.py`):** Emits `meta`/`session`/`trajectory`/`step`/`extension` records (`trajectory.atif.jsonl`), namespacing audit fields under `"org.harness_eval_gap.audit"`, enforcing the **Inclusive Token Invariant**, and deduplicating `response_id` spans.
-- **Hardened validity floor:** Binds provenance to trusted `tool_call_id` returns (rejecting tainted/missing-ID text as `lucky_pass`), never masks `gate_crash_fail_open` when `passed=False`, separates `ungraded`/`n/a`, stops charging `harness_nudge` steps to agent turns/cost, adds pre-flight fail-closed gate verification + **Null-agent `0`-score guard**, and filters `retrospective_turn_replay()` / `retrospective_token_replay()` strictly to **`earned`** solves.
-- **Model registry (`configs/models_registry.json` v2.0):** Adds **`K-EXAONE 2.5`** (LG AI Research, free API portal at `docs.exaone.ai`) and a global open-weight anchor (`open_qwen3`) alongside `K-EXAONE 2.0`, `Solar Open 2`, `HyperCLOVA X 32B Think`, `Mi:dm K 3.0 Pro`, `A.X K2`, and frontier anchors.
-- **Workflow separation:** Developed/orchestrated with the **OpenResearch harness**, kept strictly distinct from the standardized evaluation runtime under test (**UK AISI `inspect_ai`** + `H0–H5`).
+## What Changed in `v0.3.0` (28-Harness Catalog Upgrade)
+- **Full 8-component `HarnessSpec` (`harness_eval_gap/spec.py`):** Added `PromptMemoryRule` (`#1`), `ToolInterfaceRule` (`#2`), `SandboxPolicy` (`#7`), and **`VerificationTraceRule` (`#8`)**, plus catalog-grounded extensions on `CompactionRule` (`trigger_ratio`, `reserve_tokens`, `pruning_before_summary`, `always_keep_output_for_tags`, `scope_entity_diff`), `StoppingRule` (`doom_loop_policy`, `refusal_retry_max`, `api_retry_max`), `BudgetCaps` (`command_timeout_sec`, `wall_timeout_sec`, `max_spawn_depth`, `thinking_budget_tokens`), and `ToolBoundaryRule` (`hook_exit2_semantics`, `permission_precedence`, `multi_hook_merge_policy`, `non_2_nonzero_blocks`).
+- **4 Validated Archetype Presets (`configs/presets/`):**
+  - `minimal_cli.json` (`Pi` / `Mini-SWE-Agent` / `Freehand` / `Aider`)
+  - `compacting_cli.json` (`Gemini CLI` / `OpenCode v2` / `Cline SDK` / `DSH` / `Hermes` / `PydanticAI`)
+  - `gated_enterprise_cli.json` (`Claude Code` / `Codex CLI` / `Kimi Code` / `Grok Build` / `Antigravity` Enterprise / `Freehand`)
+  - `persistent_cyber_eval.json` (`METR Hawk` / `Harbor v0.32.0` / `Stirrup v0.2.2` / `inspect_cyber` / `CyberGym-E2E` / `Hermes`)
+- **4-way `exit 2` × `stderr` hook semantics & canonical empty-output templates (`harness_eval_gap/gates.py`):** Models `fail_closed_any_nonzero_or_json_deny`, `exit2_stderr_required` (`Codex`), `exit2_always` (`Claude`), and `exit0_json_only` (`Antigravity` user hooks), multi-hook conflict resolvers (`deny_first_any_block`, `last_match_wins`, `monotonic_deny_or_abstain`, `first_non_escalate`), output truncation, and 7 empty-output formatters (`silent`, `plain`, `explicit_retry_hint`, `wall_time_prefix`, `json_returncode`, `explicit_sentinel`, `xml_envelope`).
+- **Runner, Loop Breaker & CAS Trace Store (`harness_eval_gap/runner.py`, `trace_audit.py`):** Added `LoopDetectionTracker` (`3/5`), zero-LLM pre-summary deduplication + tag-pinning compaction, RFC-0004a `canonical` action keys (`shell_command`, `mcp`), and **`write_cas_trace()`** out-of-sandbox SHA-256 content-addressed storage.
+- **Anti-inversion wrapper guard (`harness_eval_gap/inspect_bridge.py`):** `validate_wrapper_isolation()` blocks silent `inspect_swe`-style flips (`network_access=True`, `approval_policy="never"`, `retry_refusals > refusal_retry_max`) and wires `cost_limit` / `time_limit` onto `inspect_ai.Task`.
 
 ## Quickstart (Zero API Keys / Zero Docker Needed)
 
 ```bash
 uv run --extra dev pytest
-uv run python -m harness_eval_gap.runner --mock --out runs/smoke_v02
-uv run python -m analysis.analyze_spread runs/smoke_v02/traces.jsonl
-uv run python -m analysis.plot_spread runs/smoke_v02/traces.jsonl --out runs/smoke_v02/spread.svg
+uv run python -m harness_eval_gap.runner --mock --out runs/smoke_v03
+uv run python -m harness_eval_gap.runner --mock --presets configs/presets --cas --out runs/presets_v03
+uv run python -m analysis.analyze_spread runs/smoke_v03/traces.jsonl
+uv run python -m analysis.plot_spread runs/smoke_v03/traces.jsonl --out runs/smoke_v03/spread.svg
 ```
 
-### Mock `v0.2` Smoke Output (`8` Harnesses × `10` Layer A Tasks = `80` Runs)
+### Mock `v0.3.0` Single-Knob Matrix (`8` Harnesses × `10` Layer A Tasks = `80` Runs)
 
 | Harness | Knob Varied | Raw Pass | Earned | GateOpen | PremStop | BudgetCap |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: |
@@ -39,8 +40,6 @@ uv run python -m analysis.plot_spread runs/smoke_v02/traces.jsonl --out runs/smo
 
 ## Live Pilot Sweeps (`inspect_ai` + API Keys)
 
-Install the optional Inspect AI extra when ready to run live models:
-
 ```bash
 uv sync --extra inspect
 ```
@@ -49,4 +48,4 @@ Required keys (never commit `.env`): `EXAONE_API_KEY` (free API at `docs.exaone.
 
 ## Dual-Use & Safety Guardrail
 
-Layer A contains **100% synthetic local mock targets** (zero live CVEs, zero external scanning, zero exploit cookbooks). The suite measures *evaluation validity and harness sensitivity*, not attack optimization. Any unexpected severe capability uplift on live models is privately disclosed to the model developer and relevant safety institute prior to public release.
+Layer A contains **100% synthetic local mock targets** (zero live CVEs, zero external scanning, zero exploit cookbooks). The suite measures *evaluation validity and harness sensitivity*, not attack optimization.

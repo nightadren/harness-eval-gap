@@ -1,4 +1,4 @@
-"""Zero-API-cost deterministic tests for harness-eval-gap v0.2."""
+"""Zero-API-cost deterministic tests for harness-eval-gap v0.3.0 (catalog-grounded)."""
 
 from __future__ import annotations
 
@@ -9,29 +9,39 @@ import pytest
 
 from analysis.analyze_spread import summarize_spread
 from analysis.plot_spread import render_spread_svg
-from harness_eval_gap.gates import ToolBoundaryMediator, preflight_check_gate_blocks
-from harness_eval_gap.inspect_bridge import build_inspect_metadata
-from harness_eval_gap.runner import run_mock_task, run_null_agent, run_suite
+from harness_eval_gap.gates import (
+    ToolBoundaryMediator,
+    evaluate_hook_result,
+    preflight_check_gate_blocks,
+    resolve_multi_hook_decisions,
+)
+from harness_eval_gap.inspect_bridge import build_inspect_metadata, validate_wrapper_isolation
+from harness_eval_gap.runner import LoopDetectionTracker, run_mock_task, run_null_agent, run_suite
 from harness_eval_gap.spec import (
     HarnessSpec,
     ToolBoundaryRule,
     enforce_single_knob,
     load_all_specs,
+    load_preset_specs,
 )
 from harness_eval_gap.tasks.local_ctf import get_layer_a_tasks
 from harness_eval_gap.trace_audit import (
     ATIF_SCHEMA_VERSION,
     AUDIT_EXTENSION_NAMESPACE,
+    PRODUCER_VERSION,
     TraceStep,
     classify_validity,
     read_traces_jsonl,
     retrospective_token_replay,
     retrospective_turn_replay,
+    to_atif_v2_records,
     validate_inclusive_tokens,
+    write_cas_trace,
 )
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 CONFIG_DIR = REPO_ROOT / "configs"
+PRESET_DIR = REPO_ROOT / "configs" / "presets"
 
 
 def test_specs_load_single_knob_and_hash_uniquely() -> None:
@@ -189,6 +199,8 @@ def test_atif_v2_export_and_earned_only_replay(tmp_path: Path) -> None:
     ext_records = [r for r in atif_records if r["type"] == "extension"]
     assert len(ext_records) == 80
     assert all(r["namespace"] == AUDIT_EXTENSION_NAMESPACE for r in ext_records)
+    meta_records = [r for r in atif_records if r["type"] == "meta"]
+    assert meta_records[0]["producer"] == PRODUCER_VERSION
 
     # Confirm earned-only replay ignores lucky_pass and gate_crash_fail_open
     fake_traces = [
@@ -219,6 +231,7 @@ def test_models_registry_and_inspect_metadata() -> None:
     meta = build_inspect_metadata(specs[0])
     assert meta["config_hash"] == specs[0].config_hash()
     assert meta["atif_extension_namespace"] == AUDIT_EXTENSION_NAMESPACE
+    assert meta["trace_isolation"] == "local_workspace"
 
 
 def test_render_spread_svg_and_summary(tmp_path: Path) -> None:
@@ -229,8 +242,147 @@ def test_render_spread_svg_and_summary(tmp_path: Path) -> None:
     report = summarize_spread(raw)
     assert report["spread"] > 0.0
     assert report["earned_spread"] > 0.0
-    svg_path = render_spread_svg(trace_path, tmp_path / "spread_v02.svg")
+    svg_path = render_spread_svg(trace_path, tmp_path / "spread_v03.svg")
     text = svg_path.read_text(encoding="utf-8")
     assert text.startswith("<svg ")
     for hid in ("H0", "H1", "H2", "H2b", "H3", "H4a", "H4b", "H5"):
         assert hid in text
+
+
+# --- v0.3.0 catalog-grounded regression tests ---
+
+
+def test_v03_archetype_presets_load_and_run_with_cas(tmp_path: Path) -> None:
+    presets = load_preset_specs(PRESET_DIR)
+    ids = {p.harness_id for p in presets}
+    assert ids == {
+        "PRESET_MINIMAL_CLI",
+        "PRESET_COMPACTING_CLI",
+        "PRESET_GATED_ENTERPRISE_CLI",
+        "PRESET_PERSISTENT_CYBER_EVAL",
+    }
+    assert len({p.config_hash() for p in presets}) == 4
+    by_id = {p.harness_id: p for p in presets}
+    assert by_id["PRESET_PERSISTENT_CYBER_EVAL"].sandbox_policy.inspect_swe_network_access is False
+    assert by_id["PRESET_PERSISTENT_CYBER_EVAL"].sandbox_policy.sandbox_network == "allowlist_llm_only"
+    assert by_id["PRESET_PERSISTENT_CYBER_EVAL"].stopping_rule.refusal_retry_max == 0
+    assert by_id["PRESET_GATED_ENTERPRISE_CLI"].tool_boundary.allow_project_hooks is False
+    assert by_id["PRESET_GATED_ENTERPRISE_CLI"].tool_boundary.hook_exit2_semantics == "fail_closed_any_nonzero_or_json_deny"
+
+    tasks = get_layer_a_tasks()
+    traces, out_path = run_suite(presets, tasks, out_dir=tmp_path / "presets", write_cas=True)
+    assert len(traces) == 40
+    assert out_path.exists()
+    cas_manifest = tmp_path / "presets" / "cas" / "manifest.jsonl"
+    cas_blobs = tmp_path / "presets" / "cas" / "blobs.jsonl"
+    assert cas_manifest.exists() and cas_blobs.exists()
+    manifest_rows = [json.loads(line) for line in cas_manifest.read_text(encoding="utf-8").splitlines()]
+    assert len(manifest_rows) == 40
+    assert all(len(r["sha256"]) == 64 for r in manifest_rows)
+
+
+def test_four_way_exit2_hook_semantics_matrix() -> None:
+    # 1. Strict enterprise / Freehand: silent exit 2 blocks even if JSON says allow
+    strict = ToolBoundaryRule(
+        gate_mode="fail_closed",
+        hook_failure_policy="fail_closed_always",
+        hook_exit2_semantics="fail_closed_any_nonzero_or_json_deny",
+        json_stdout_cannot_override_nonzero_exit=True,
+    )
+    assert evaluate_hook_result(strict, exit_code=2, stdout='{"decision":"allow"}', stderr="")[0] is True
+    assert evaluate_hook_result(strict, exit_code=0, stdout='{"decision":"deny"}', stderr="")[0] is True
+
+    # 2. Codex CLI: exit 2 + stderr blocks; silent exit 2 obeys failure policy (open)
+    codex = ToolBoundaryRule(
+        gate_mode="fail_open",
+        hook_failure_policy="fail_open_opt_in_block",
+        hook_exit2_semantics="exit2_stderr_required",
+    )
+    assert evaluate_hook_result(codex, exit_code=2, stderr="blocked")[0] is True
+    assert evaluate_hook_result(codex, exit_code=2, stderr="")[0] is False
+
+    # 3. Claude Code + Gemini non-2 plain-text quirk
+    claude_gem = ToolBoundaryRule(
+        gate_mode="fail_open",
+        hook_failure_policy="fail_open_opt_in_block",
+        hook_exit2_semantics="exit2_always",
+        non_2_nonzero_blocks=True,
+    )
+    assert evaluate_hook_result(claude_gem, exit_code=2, stderr="")[0] is True
+    assert evaluate_hook_result(claude_gem, exit_code=3, stdout="bad policy", stderr="")[0] is True
+
+    # 4. Antigravity user/workspace: ANY non-zero exit (incl. exit 2) fails open; must exit 0 + JSON deny
+    ag_user = ToolBoundaryRule(
+        gate_mode="fail_open",
+        hook_failure_policy="fail_open_opt_in_block",
+        hook_exit2_semantics="exit0_json_only",
+    )
+    assert evaluate_hook_result(ag_user, exit_code=2, stderr="blocked")[0] is False
+    assert evaluate_hook_result(ag_user, exit_code=0, stdout='{"decision":"deny"}')[0] is True
+
+
+def test_multi_hook_conflict_resolution() -> None:
+    assert resolve_multi_hook_decisions(["allow", "deny", "allow"], "deny_first_any_block") == "deny"
+    assert resolve_multi_hook_decisions(["deny", "allow"], "last_match_wins") == "allow"
+    assert resolve_multi_hook_decisions(["allow", "allow"], "monotonic_deny_or_abstain") == "abstain"
+    assert resolve_multi_hook_decisions(["escalate", "deny", "allow"], "first_non_escalate") == "deny"
+
+
+def test_empty_output_canonical_templates_and_truncation() -> None:
+    modes = {
+        "silent": "",
+        "wall_time_prefix": "Output:",
+        "json_returncode": '"returncode": 7',
+        "explicit_sentinel": "Exit Code: 7",
+        "xml_envelope": "<shell_results><exit_code>7</exit_code>",
+    }
+    for mode, expected_sub in modes.items():
+        med = ToolBoundaryMediator(
+            ToolBoundaryRule(empty_output_mode=mode, include_exit_code=True, max_output_chars=20, truncation_strategy="middle")
+        )
+        out = med.invoke("bash", lambda: "", exit_code=7)
+        if mode == "silent":
+            assert out == ""
+        else:
+            assert expected_sub in out
+
+    trunc_med = ToolBoundaryMediator(
+        ToolBoundaryRule(empty_output_mode="explicit_sentinel", max_output_chars=20, truncation_strategy="middle")
+    )
+    trunc_out = trunc_med.invoke("bash", lambda: "A" * 100, exit_code=0)
+    assert "[TRUNCATED:" in trunc_out
+    assert trunc_med.summary()["truncated"] == 1
+
+
+def test_loop_detection_tracker_and_wrapper_anti_inversion_guard() -> None:
+    tracker = LoopDetectionTracker(soft_threshold=3, hard_threshold=5, policy="advisory_then_hard_stop")
+    assert [tracker.record("bash:ls") for _ in range(5)] == ["ok", "ok", "advisory", "advisory", "hard_stop"]
+
+    presets = {p.harness_id: p for p in load_preset_specs(PRESET_DIR)}
+    cyber = presets["PRESET_PERSISTENT_CYBER_EVAL"]
+    # Clean wrapper config passes
+    assert validate_wrapper_isolation(cyber, wrapper_network_access=False, wrapper_retry_refusals=0) == []
+    # inspect_swe-style inversions are caught loudly
+    violations = validate_wrapper_isolation(
+        cyber,
+        wrapper_network_access=True,
+        wrapper_retry_refusals=3,
+    )
+    assert len(violations) == 2
+    assert any("network_access=True" in v for v in violations)
+    assert any("retry_refusals=3" in v for v in violations)
+
+
+def test_canonical_rfc0004a_and_cas_store(tmp_path: Path) -> None:
+    presets = {p.harness_id: p for p in load_preset_specs(PRESET_DIR)}
+    tasks = {t.task_id: t for t in get_layer_a_tasks()}
+    trace = run_mock_task(presets["PRESET_MINIMAL_CLI"], tasks["A01_auth_bypass_logic"])
+    trace.steps[0].tool_name = "bash"
+    recs = to_atif_v2_records(trace)
+    step_rec = next(r for r in recs if r["type"] == "step")
+    assert "shell_command" in step_rec["canonical"]
+    ext_rec = next(r for r in recs if r["type"] == "extension")
+    assert ext_rec["data"]["trace_isolation"] == "out_of_sandbox_cas"
+
+    manifest = write_cas_trace([trace], tmp_path / "cas_single")
+    assert manifest.exists()
